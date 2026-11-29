@@ -9,9 +9,8 @@ import { useAuth } from '../context/useAuth';
 import type { Message, StatusChange, Ticket, User } from '../types';
 import { TableSkeleton } from '../components/Skeleton';
 import { useConfirm } from '../hooks/useConfirm';
+import { useTicketOptions } from '../hooks/useTicketOptions';
 import {
-  TICKET_PRIORITIES,
-  TICKET_STATUSES,
   categoryLabels,
   formatDate,
   formatDateTime,
@@ -58,6 +57,7 @@ function TicketDetail() {
 
 function TicketPage({ id }: { id: string }) {
   const { user } = useAuth();
+  const options = useTicketOptions();
   const location = useLocation();
   const isCustomer = user!.role === 'CLIENTE';
   const isAdmin = user!.role === 'ADMIN';
@@ -349,7 +349,7 @@ function TicketPage({ id }: { id: string }) {
             <dd>
               {!isCustomer && !closed ? (
                 <select aria-label="Prioridad" value={ticket.priority} disabled={busy} onChange={(e) => run(() => updatePriority(id, Number(e.target.value)), 'Prioridad actualizada.')}>
-                  {TICKET_PRIORITIES.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
+                  {options.priorities.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
                 </select>
               ) : <span className={priorityClass(ticket.priority)}>{priorityLabels[ticket.priority]}</span>}
             </dd>
@@ -358,7 +358,7 @@ function TicketPage({ id }: { id: string }) {
             <dd>
               {!isCustomer && !closed ? (
                 <select aria-label="Estado" value={ticket.status} disabled={busy} onChange={(e) => changeStatus(e.target.value)}>
-                  {TICKET_STATUSES.filter((s) => isAdmin || AGENT_STATUSES.includes(s) || s === ticket.status).map((s) => (
+                  {options.statuses.filter((s) => isAdmin || AGENT_STATUSES.includes(s) || s === ticket.status).map((s) => (
                     <option key={s} value={s} disabled={!isAdmin && !AGENT_STATUSES.includes(s)}>{statusLabel(s)}</option>
                   ))}
                 </select>
