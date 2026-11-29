@@ -13,7 +13,7 @@ export interface ConfirmOptions {
 
 // Ventana de confirmación antes de las acciones importantes (cerrar una consulta, desactivar una casa…).
 // Es un <dialog> modal: el foco queda dentro, Esc cancela y al cerrar vuelve al botón que la abrió.
-// Se usa con el hook useConfirm (components/useConfirm.tsx)
+// Se usa con el hook useConfirm (hooks/useConfirm.tsx)
 function ConfirmDialog({ title, message, confirmLabel, cancelLabel = 'Cancelar', danger, onAnswer }: ConfirmOptions & { onAnswer: (ok: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);

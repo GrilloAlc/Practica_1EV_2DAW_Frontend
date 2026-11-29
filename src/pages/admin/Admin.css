@@ -389,11 +389,6 @@
   gap: 6px;
 }
 
-.admin-loading {
-  opacity: 0.5;
-  transition: opacity 0.2s;
-}
-
 /* Galería del formulario de casas */
 .admin-photos {
   display: grid;

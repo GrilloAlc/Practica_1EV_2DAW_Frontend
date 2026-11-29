@@ -422,92 +422,13 @@ p.field-message {
   margin-top: 12px;
 }
 
-/* Nueva consulta: formulario y ayuda al lado */
-.new-ticket {
-  display: grid;
-  grid-template-columns: minmax(0, 720px) 320px;
-  gap: clamp(32px, 5vw, 72px);
-  align-items: start;
-}
-
-.new-ticket-help {
-  padding: 28px;
-  background: var(--acento-suave);
-}
-
-/* La casa por la que se pregunta, encima del formulario */
-.new-ticket-property {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 28px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--linea);
-  color: var(--tinta);
-  text-decoration: none;
-}
-
-.new-ticket-property img {
-  flex-shrink: 0;
-  width: 96px;
-  height: 72px;
-  object-fit: cover;
-  background: var(--niebla);
-}
-
-.new-ticket-property > span {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  font-size: 14px;
-  color: var(--pizarra);
-}
-
-.new-ticket-property strong {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 600;
-  font-variation-settings: var(--opsz);
-  line-height: 1.2;
-  color: var(--tinta);
-}
-
-.new-ticket-property:hover strong {
-  color: var(--acento);
-}
-
-.new-ticket-property-label {
-  font-size: 13px;
-}
-
-.new-ticket-help h2 {
-  margin: 0 0 16px;
-  font-size: 24px;
-  color: var(--acento-oscuro);
-}
-
-.new-ticket-help ol {
-  margin: 0;
-  padding-left: 20px;
-  font-size: 15px;
-}
-
-.new-ticket-help li + li {
-  margin-top: 10px;
-}
-
-.new-ticket-help li::marker {
-  font-family: var(--font-serif);
-  color: var(--acento);
-}
-
-@media (max-width: 900px) {
-  .new-ticket {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* ---------- Tablas: sin cajas, solo rayas ---------- */
+
+/* Mientras llega otra página de resultados */
+.table-loading {
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
 
 .table-box {
   border-top: 1px solid var(--linea);
@@ -522,134 +443,6 @@ p.field-message {
   gap: 16px 24px;
   padding: 18px 0;
   border-bottom: 1px solid var(--linea);
-}
-
-/* Barra de la lista de tickets: estado arriba; debajo, buscar, "Más filtros" y orden */
-.ticket-tools {
-  display: grid;
-  justify-content: stretch;
-  gap: 16px;
-}
-
-.ticket-tools-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-
-.ticket-tools-row .table-search[type='search'] {
-  flex: 1 1 260px;
-  max-width: 420px;
-}
-
-.ticket-tools-select {
-  min-width: 0;
-}
-
-.ticket-tools-sort {
-  margin-left: auto;
-}
-
-.ticket-tools-more {
-  gap: 8px;
-}
-
-.ticket-tools-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
-  background: var(--acento);
-  font-size: 12px;
-  font-weight: 600;
-  color: #fff;
-}
-
-/* Filtros plegados: en piedra, cada campo con su etiqueta encima */
-.ticket-more {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  align-items: end;
-  gap: 16px 24px;
-  padding: 20px;
-  background: var(--niebla);
-}
-
-.ticket-more label:not(.table-check) {
-  display: grid;
-  gap: 2px;
-  font-size: 13px;
-  color: var(--pizarra);
-}
-
-.ticket-more select,
-.ticket-more input[type='search'] {
-  width: 100%;
-  height: 40px;
-  padding: 0;
-  border: none;
-  border-bottom: 1px solid var(--tinta);
-  border-radius: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 15px;
-  color: var(--tinta);
-}
-
-.ticket-more select:focus,
-.ticket-more input[type='search']:focus {
-  border-bottom: 2px solid var(--acento);
-  outline: none;
-}
-
-/* Filtros aplicados: etiquetas en rosado que se quitan al pulsarlas */
-.filter-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid #ecd6db;
-  border-radius: 18px;
-  background: var(--acento-suave);
-  font: inherit;
-  font-size: 14px;
-  color: var(--tinta);
-  cursor: pointer;
-}
-
-.filter-chip:hover {
-  border-color: var(--acento);
-}
-
-.filter-chip-remove {
-  font-size: 12px;
-  color: var(--acento);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-@media (max-width: 600px) {
-  .ticket-tools-row .table-search[type='search'] {
-    max-width: none;
-  }
-  .ticket-tools-sort {
-    margin-left: 0;
-  }
 }
 
 /* Pestañas: texto con raya vino debajo de la elegida */
@@ -697,24 +490,6 @@ p.field-message {
 .table-search:focus {
   border-bottom: 2px solid var(--acento);
   outline: none;
-}
-
-/* Casilla junto a los filtros de una tabla ("Piden reabrir") */
-.table-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 15px;
-  color: var(--tinta);
-  cursor: pointer;
-}
-
-.table-check input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--acento);
 }
 
 .table {
@@ -871,17 +646,6 @@ p.field-message {
 .cell-code {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-/* Aviso pequeño debajo del asunto (por ejemplo, "Piden reabrir") */
-.cell-flag {
-  display: block;
-  margin-top: 2px;
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 450;
-  font-variation-settings: normal;
-  color: var(--acento);
 }
 
 /* ---------- Vacíos y avisos ---------- */

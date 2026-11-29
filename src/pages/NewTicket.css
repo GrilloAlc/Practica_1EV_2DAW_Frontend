@@ -1,0 +1,84 @@
+/* Nueva consulta: formulario y ayuda al lado */
+.new-ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 320px;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.new-ticket-help {
+  padding: 28px;
+  background: var(--acento-suave);
+}
+
+/* La casa por la que se pregunta, encima del formulario */
+.new-ticket-property {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--linea);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.new-ticket-property img {
+  flex-shrink: 0;
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  background: var(--niebla);
+}
+
+.new-ticket-property > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--pizarra);
+}
+
+.new-ticket-property strong {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  font-variation-settings: var(--opsz);
+  line-height: 1.2;
+  color: var(--tinta);
+}
+
+.new-ticket-property:hover strong {
+  color: var(--acento);
+}
+
+.new-ticket-property-label {
+  font-size: 13px;
+}
+
+.new-ticket-help h2 {
+  margin: 0 0 16px;
+  font-size: 24px;
+  color: var(--acento-oscuro);
+}
+
+.new-ticket-help ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+}
+
+.new-ticket-help li + li {
+  margin-top: 10px;
+}
+
+.new-ticket-help li::marker {
+  font-family: var(--font-serif);
+  color: var(--acento);
+}
+
+@media (max-width: 900px) {
+  .new-ticket {
+    grid-template-columns: 1fr;
+  }
+}

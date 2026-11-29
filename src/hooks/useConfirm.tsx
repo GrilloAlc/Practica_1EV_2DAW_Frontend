@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
-import ConfirmDialog from './ConfirmDialog';
-import type { ConfirmOptions } from './ConfirmDialog';
+import ConfirmDialog from '../components/ConfirmDialog';
+import type { ConfirmOptions } from '../components/ConfirmDialog';
 
 // Pide confirmación con una ventana propia en vez de window.confirm:
 //   const [confirm, confirmDialog] = useConfirm();

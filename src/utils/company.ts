@@ -1,4 +1,9 @@
-// Datos del titular de la web para el aviso legal y la política de privacidad.
+// Datos de CataHome. Se cambian aquí y cambian en toda la web
+export const PHONE = '660 78 73 58';
+export const PHONE_HREF = 'tel:+34660787358';
+export const EMAIL = 'info@catahome.es';
+
+// Titular de la web, para el aviso legal y la política de privacidad.
 // SON DE EJEMPLO: cámbialos por los reales de la empresa antes de publicar la web de verdad.
 export const COMPANY = {
   name: 'CataHome Inmobiliaria, S.L.',

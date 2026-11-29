@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { getTicketsPage, useTicketOptions } from '../api/tickets';
+import './Tickets.css';
+import { getTicketsPage } from '../api/tickets';
+import { useTicketOptions } from '../hooks/useTicketOptions';
 import type { TicketFilters } from '../api/tickets';
 import { getAllUsers, searchUsers } from '../api/users';
 import { getErrorMessage } from '../api/client';
@@ -337,7 +339,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
             )}
           </div>
         ) : (
-          <table className={loading ? 'table table-linked admin-loading' : 'table table-linked'} aria-busy={loading} aria-label={title}>
+          <table className={loading ? 'table table-linked table-loading' : 'table table-linked'} aria-busy={loading} aria-label={title}>
             <thead>
               <tr>
                 <th>Código</th>

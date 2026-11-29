@@ -62,7 +62,6 @@ Otros comandos:
 | `npm run build` | Comprueba los tipos y genera la web lista para publicar en `dist/`. |
 | `npm run preview` | Sirve la versión de `dist/` para probarla. |
 | `npm run lint` | Revisa el código con ESLint. |
-| `npm run lanzar` | Instala, compila y arranca en un solo paso. |
 | `npm run generar-casas` | Crea `scripts/casas.json` con 500 casas (ver "Casas de demostración"). |
 | `npm run subir-casas` | Sube `scripts/casas.json` al backend con la cuenta de un administrador. |
 

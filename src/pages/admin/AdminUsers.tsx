@@ -5,7 +5,7 @@ import { getErrorMessage } from '../../api/client';
 import { useAuth } from '../../context/useAuth';
 import { ROLES, formatNumber, roleLabels } from '../../utils/labels';
 import { TableSkeleton } from '../../components/Skeleton';
-import { useConfirm } from '../../components/useConfirm';
+import { useConfirm } from '../../hooks/useConfirm';
 import FormDialog from '../../components/FormDialog';
 import type { Page, User } from '../../types';
 
@@ -225,7 +225,7 @@ function AdminUsers() {
             {searching ? 'Revisa el nombre o el correo que buscas.' : 'Cambia el rol que filtras.'}
           </div>
         ) : (
-          <table className={loading ? 'table admin-loading' : 'table'} aria-busy={loading} aria-label="Usuarios">
+          <table className={loading ? 'table table-loading' : 'table'} aria-busy={loading} aria-label="Usuarios">
             <thead>
               <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
             </thead>

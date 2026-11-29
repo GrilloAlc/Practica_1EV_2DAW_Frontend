@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import './NotFound.css';
-import { PHONE, PHONE_HREF } from '../utils/contact';
+import { PHONE, PHONE_HREF } from '../utils/company';
 import { typeImage } from '../utils/photos';
 import Photo from '../components/Photo';
 

@@ -4,10 +4,10 @@ import { deactivateProperty, getPropertiesPage, reactivateProperty, updateProper
 import { getErrorMessage } from '../../api/client';
 import { PROPERTY_STATUSES, PROPERTY_TYPES, formatNumber, formatPrice } from '../../utils/labels';
 import { coverPhoto, typeImage } from '../../utils/photos';
-import { canonicalCity } from '../../utils/cities';
+import { canonicalCity } from '../../utils/places';
 import Photo from '../../components/Photo';
 import { TableSkeleton } from '../../components/Skeleton';
-import { useConfirm } from '../../components/useConfirm';
+import { useConfirm } from '../../hooks/useConfirm';
 import type { Page, Property } from '../../types';
 
 const PER_PAGE = 50;
@@ -183,7 +183,7 @@ function AdminProperties() {
         ) : visible.length === 0 ? (
           <div className="empty"><strong>Ninguna propiedad coincide</strong>Cambia los filtros o el texto de búsqueda.</div>
         ) : (
-          <div className={loading ? 'admin-loading' : undefined} aria-busy={loading}>
+          <div className={loading ? 'table-loading' : undefined} aria-busy={loading}>
             <PropertyTable list={visible} busy={busy} onToggle={toggleActive} onStatus={changeStatus} />
           </div>
         )}

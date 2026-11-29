@@ -8,7 +8,7 @@ import { getErrorMessage, getErrorStatus } from '../api/client';
 import { useAuth } from '../context/useAuth';
 import type { Message, StatusChange, Ticket, User } from '../types';
 import { TableSkeleton } from '../components/Skeleton';
-import { useConfirm } from '../components/useConfirm';
+import { useConfirm } from '../hooks/useConfirm';
 import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,

@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import './AddressSearch.css';
-import { formatAddress, searchAddresses } from '../utils/address';
-import type { FoundAddress } from '../utils/address';
+import { formatAddress, searchAddresses } from '../utils/places';
+import type { FoundAddress } from '../utils/places';
 
 // Campo de búsqueda con sugerencias de direcciones reales mientras se escribe
 function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void }) {

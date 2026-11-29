@@ -4,7 +4,7 @@ import './About.css';
 import { useAuth } from '../context/useAuth';
 import Photo from '../components/Photo';
 import { typeImage } from '../utils/photos';
-import { EMAIL, PHONE, PHONE_HREF } from '../utils/contact';
+import { EMAIL, PHONE, PHONE_HREF } from '../utils/company';
 
 // Las tres promesas del inicio, contadas como un manifiesto: qué significa cada una en la web
 const promises = [

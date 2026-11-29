@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { COMPANY, LEGAL_UPDATED } from '../utils/legal';
-import { EMAIL, PHONE } from '../utils/contact';
+import { COMPANY, LEGAL_UPDATED, EMAIL, PHONE } from '../utils/company';
 import './Legal.css';
 
 // Aviso legal, privacidad y cookies: textos que toda web pública en España tiene que enseñar (LSSI y RGPD).
-// Los datos del titular salen de utils/legal.ts
+// Los datos del titular salen de utils/company.ts
 
 type LegalKind = 'aviso-legal' | 'privacidad' | 'cookies';
 

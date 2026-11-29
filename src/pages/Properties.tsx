@@ -9,9 +9,9 @@ import { getPropertiesPage } from '../api/properties';
 import type { PropertyFilters } from '../api/properties';
 import { getErrorMessage } from '../api/client';
 import { PROPERTY_TYPES, formatNumber, typePlurals } from '../utils/labels';
-import { canonicalCity, parseZone, zoneSuggestions, zoneText } from '../utils/cities';
+import { canonicalCity, parseZone, zoneSuggestions, zoneText } from '../utils/places';
 import RangeSlider from '../components/RangeSlider';
-import { useSlowLoading } from '../utils/useSlowLoading';
+import { useSlowLoading } from '../hooks/useSlowLoading';
 import type { Page, Property } from '../types';
 
 const OPERATIONS = [

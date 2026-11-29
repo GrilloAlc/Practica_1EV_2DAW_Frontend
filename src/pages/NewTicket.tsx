@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { createTicket, useTicketOptions } from '../api/tickets';
+import './NewTicket.css';
+import { createTicket } from '../api/tickets';
+import { useTicketOptions } from '../hooks/useTicketOptions';
 import UnsavedChangesGuard from '../components/UnsavedChangesGuard';
 import { getProperty } from '../api/properties';
 import { getErrorMessage } from '../api/client';
