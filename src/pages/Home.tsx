@@ -1,27 +1,15 @@
-import { useEffect, useId, useState, ViewTransition } from 'react';
-import type { SyntheticEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import './Home.css';
 import '../components/Skeleton.css';
 import { getProperties, getPropertiesPage } from '../api/properties';
 import { useAuth } from '../context/useAuth';
-import { PROPERTY_TYPES, formatNumber, formatPrice, isRentStatus } from '../utils/labels';
-import { coverPhoto, typeImage } from '../utils/photos';
-import { CITIES, canonicalCity } from '../utils/places';
+import { formatNumber, formatPrice, isRentStatus } from '../utils/labels';
+import { coverPhoto, photoSrc, photoSrcSet } from '../utils/photos';
 import { PHONE, PHONE_HREF } from '../utils/company';
-import { useSlowLoading } from '../hooks/useSlowLoading';
 import HeroCarousel from '../components/HeroCarousel';
-import Photo from '../components/Photo';
+import SearchBar from '../components/SearchBar';
 import type { Property } from '../types';
-
-// Topes de precio del buscador: en venta, el precio total; en alquiler, lo que se paga al mes
-const SALE_CAPS = [200000, 300000, 500000, 750000, 1000000, 2000000, 5000000];
-const RENT_CAPS = [800, 1200, 1500, 2000, 3000, 5000];
-
-const OPERATIONS = [
-  { value: 'En venta', label: 'Comprar' },
-  { value: 'Disponible para alquilar', label: 'Alquilar' },
-];
 
 // Ciudades de "Dónde buscar". Cuántas casas tiene cada una lo dice el backend (total de la búsqueda por ciudad);
 // las que no tienen ninguna no se enseñan
@@ -32,20 +20,23 @@ let homeCache: { cover: Property[]; latest: Property[] } | null = null;
 let placesCache: { city: string; total: number }[] | null = null;
 
 function Home() {
-  const navigate = useNavigate();
   const { user } = useAuth();
-  const citiesId = useId();
-  const [status, setStatus] = useState('En venta');
-  const [city, setCity] = useState('');
-  const [type, setType] = useState('');
-  const [priceMax, setPriceMax] = useState('');
   const [cover, setCover] = useState<Property[]>(homeCache?.cover || []);
   const [latest, setLatest] = useState<Property[]>(homeCache?.latest || []);
   const [loading, setLoading] = useState(!homeCache);
   const [loadFailed, setLoadFailed] = useState(false);
   const [places, setPlaces] = useState(placesCache);
-  const slow = useSlowLoading(loading, 'home');
-  const isRent = status === 'Disponible para alquilar';
+  // El backend (Render, plan gratuito) se duerme y la primera petición puede tardar ~30 s:
+  // si la carga pasa de 5 segundos se enseña un aviso en vez de un esqueleto que no avanza
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!(loading)) return;
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [loading]);
   // Escribir una consulta es cosa de clientes (los visitantes entran primero)
   const canAsk = !user || user.role === 'CLIENTE';
 
@@ -91,17 +82,6 @@ function Home() {
     };
   }, []);
 
-  function handleSubmit(e: SyntheticEvent) {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    params.set('status', status);
-    if (type) params.set('type', type);
-    const cityName = canonicalCity(city);
-    if (cityName) params.set('city', cityName);
-    if (priceMax) params.set('priceMax', priceMax);
-    navigate('/propiedades?' + params.toString());
-  }
-
   return (
     <main className="home">
       <title>CataHome · Casas en venta y alquiler, elegidas con calma</title>
@@ -117,53 +97,7 @@ function Home() {
         </div>
 
         <div className="home-hero-side">
-          <form className="home-search" onSubmit={handleSubmit} role="search" aria-label="Buscar casas">
-            <div className="home-search-ops" role="radiogroup" aria-label="Operación">
-              {OPERATIONS.map((op) => (
-                <button
-                  key={op.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={status === op.value}
-                  className={status === op.value ? 'is-active' : ''}
-                  onClick={() => {
-                    setStatus(op.value);
-                    setPriceMax('');
-                  }}
-                >
-                  {op.label}
-                </button>
-              ))}
-            </div>
-            <label className="home-field">
-              <span>Ciudad</span>
-              <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Barcelona, Madrid…" list={citiesId} autoComplete="off" />
-              <datalist id={citiesId}>
-                {CITIES.map((c) => <option key={c} value={c} />)}
-              </datalist>
-            </label>
-            <div className="home-search-row">
-              <label className="home-field">
-                <span>Tipo</span>
-                <select value={type} onChange={(e) => setType(e.target.value)}>
-                  <option value="">Cualquiera</option>
-                  {PROPERTY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </label>
-              <label className="home-field">
-                <span>{isRent ? 'Alquiler hasta' : 'Precio hasta'}</span>
-                <select value={priceMax} onChange={(e) => setPriceMax(e.target.value)}>
-                  <option value="">Sin límite</option>
-                  {(isRent ? RENT_CAPS : SALE_CAPS).map((cap) => (
-                    <option key={cap} value={cap}>
-                      {formatNumber(cap)} €{isRent ? ' al mes' : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <button type="submit" className="btn btn-acento home-search-submit">Buscar casas</button>
-          </form>
+          <SearchBar />
         </div>
       </section>
 
@@ -237,9 +171,7 @@ function Home() {
         {latest.map((p) => (
           <article key={p._id} className="home-story">
             <Link to={`/propiedades/${p._id}`} state={{ property: p }} className="home-story-photo" tabIndex={-1} aria-hidden="true">
-              <ViewTransition name={`foto-${p._id}`} share="morph" default="none">
-                <Photo src={coverPhoto(p)} fallback={typeImage(p.type)} alt="" width={1200} height={800} loading="lazy" sizes="(max-width: 900px) 100vw, 60vw" />
-              </ViewTransition>
+                <img src={photoSrc(coverPhoto(p))} srcSet={photoSrcSet(coverPhoto(p))} alt="" width={1200} height={800} loading="lazy" sizes="(max-width: 900px) 100vw, 60vw" />
             </Link>
             <div className="home-story-text">
               <p className="home-story-place">{p.address.city}</p>

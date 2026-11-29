@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import './MortgageCalculator.css';
 
@@ -13,7 +13,6 @@ function monthlyPayment(loan: number, yearlyRate: number, years: number) {
 }
 
 function MortgageCalculator({ price }: { price: number }) {
-  const id = useId();
   const [downPercent, setDownPercent] = useState(20);
   const [years, setYears] = useState(30);
   const [rateText, setRateText] = useState('3');
@@ -26,9 +25,9 @@ function MortgageCalculator({ price }: { price: number }) {
   const loanShare = loan + totalInterest > 0 ? (loan / (loan + totalInterest)) * 100 : 100;
 
   return (
-    <section className="mortgage" aria-labelledby={`${id}-title`}>
+    <section className="mortgage" aria-labelledby="hipoteca-title">
       <div className="mortgage-head">
-        <h2 id={`${id}-title`}>Calcula tu hipoteca</h2>
+        <h2 id="hipoteca-title">Calcula tu hipoteca</h2>
         <p>Mueve los valores para ver cuánto pagarías al mes.</p>
       </div>
 
@@ -36,11 +35,11 @@ function MortgageCalculator({ price }: { price: number }) {
         <div className="mortgage-inputs">
           <div className="mortgage-field">
             <div className="mortgage-label">
-              <label htmlFor={`${id}-down`}>Ahorro que aportas</label>
-              <output htmlFor={`${id}-down`}>{downPercent} % · {euros.format(downPayment)}</output>
+              <label htmlFor="hipoteca-down">Ahorro que aportas</label>
+              <output htmlFor="hipoteca-down">{downPercent} % · {euros.format(downPayment)}</output>
             </div>
             <input
-              id={`${id}-down`}
+              id="hipoteca-down"
               type="range"
               min="10"
               max="60"
@@ -53,11 +52,11 @@ function MortgageCalculator({ price }: { price: number }) {
 
           <div className="mortgage-field">
             <div className="mortgage-label">
-              <label htmlFor={`${id}-years`}>Plazo</label>
-              <output htmlFor={`${id}-years`}>{years} años</output>
+              <label htmlFor="hipoteca-years">Plazo</label>
+              <output htmlFor="hipoteca-years">{years} años</output>
             </div>
             <input
-              id={`${id}-years`}
+              id="hipoteca-years"
               type="range"
               min="5"
               max="40"
@@ -69,19 +68,19 @@ function MortgageCalculator({ price }: { price: number }) {
           </div>
 
           <div className="mortgage-field">
-            <label htmlFor={`${id}-rate`} className="mortgage-label">Interés anual (TIN)</label>
+            <label htmlFor="hipoteca-rate" className="mortgage-label">Interés anual (TIN)</label>
             <div className="mortgage-rate">
               <input
-                id={`${id}-rate`}
+                id="hipoteca-rate"
                 type="text"
                 inputMode="decimal"
                 value={rateText}
                 onChange={(e) => setRateText(e.target.value)}
-                aria-describedby={`${id}-rate-help`}
+                aria-describedby="hipoteca-rate-help"
               />
               <span>%</span>
             </div>
-            <span id={`${id}-rate-help`} className="field-help">Hoy suele estar entre el 2 % y el 4 %.</span>
+            <span id="hipoteca-rate-help" className="field-help">Hoy suele estar entre el 2 % y el 4 %.</span>
           </div>
         </div>
 

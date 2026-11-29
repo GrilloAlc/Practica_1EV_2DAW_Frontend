@@ -3,14 +3,12 @@ import type { ChangeEvent, SyntheticEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createProperty, getProperty, updateProperty } from '../../api/properties';
 import AddressSearch from '../../components/AddressSearch';
-import Photo from '../../components/Photo';
-import UnsavedChangesGuard from '../../components/UnsavedChangesGuard';
 import { DetailSkeleton } from '../../components/Skeleton';
 import { findHouse, formatAddress, provinceFromPostalCode } from '../../utils/places';
 import type { FoundAddress } from '../../utils/places';
 import { getErrorMessage, getErrorStatus } from '../../api/client';
 import { PROPERTY_STATUSES, PROPERTY_TYPES, formatNumber, formatPrice, isRentStatus, operationLabel } from '../../utils/labels';
-import { propertyPhotos, typeImage } from '../../utils/photos';
+import { propertyPhotos, typeImage, photoSrc, photoSrcSet } from '../../utils/photos';
 import type { Property } from '../../types';
 
 const emptyForm = {
@@ -59,8 +57,6 @@ function PropertyForm({ id }: { id?: string }) {
   const [error, setError] = useState('');
   // Errores de cada campo, todos a la vez, debajo de su campo
   const [errors, setErrors] = useState<FieldErrors>({});
-  // Si se ha tocado algo, avisa antes de salir sin guardar
-  const [touched, setTouched] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -135,7 +131,6 @@ function PropertyForm({ id }: { id?: string }) {
 
   function chooseAddress(a: FoundAddress) {
     setAddress(a);
-    setTouched(true);
     setErrors((e) => ({ ...e, address: undefined }));
     streetPin.current = { lat: a.lat, lng: a.lng, postalCode: a.postalCode, province: a.province };
     setPin(a.number ? 'portal' : 'calle');
@@ -143,7 +138,6 @@ function PropertyForm({ id }: { id?: string }) {
 
   function changeNumber(number: string) {
     if (!address) return;
-    setTouched(true);
     const next = { ...address, number };
     setAddress(next);
     if (number.trim()) {
@@ -159,7 +153,6 @@ function PropertyForm({ id }: { id?: string }) {
   // Actualiza el campo según el name del input
   function handleChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     setForm({ ...form, [e.target.name]: e.target.value });
-    setTouched(true);
     // Al corregir un campo desaparece su error
     if (errors[e.target.name as keyof FieldErrors]) setErrors({ ...errors, [e.target.name]: undefined });
   }
@@ -167,12 +160,10 @@ function PropertyForm({ id }: { id?: string }) {
   const photos = parsePhotos(photosText);
 
   function movePhotoFirst(url: string) {
-    setTouched(true);
     setPhotosText([url, ...photos.filter((p) => p !== url)].join('\n'));
   }
 
   function removePhoto(url: string) {
-    setTouched(true);
     setPhotosText(photos.filter((p) => p !== url).join('\n'));
   }
 
@@ -278,7 +269,6 @@ function PropertyForm({ id }: { id?: string }) {
         </div>
       ) : (
         <div className="admin-form-layout">
-        <UnsavedChangesGuard when={touched && !saving} />
         <form className="form-box admin-form" onSubmit={handleSubmit} noValidate>
           <h2 className="form-box-title">Anuncio</h2>
           <label className="field">
@@ -325,7 +315,7 @@ function PropertyForm({ id }: { id?: string }) {
             <ul className="admin-photos">
               {photos.map((url, i) => (
                 <li key={url}>
-                  <Photo src={url} fallback={typeImage(form.type)} pixels={400} alt={`Foto ${i + 1}`} sizes="160px" />
+                  <img src={photoSrc(url, 400)} srcSet={photoSrcSet(url)} alt={`Foto ${i + 1}`} sizes="160px" />
                   {i === 0 && <span className="admin-photos-tag">Portada</span>}
                   <span className="admin-photos-actions">
                     {i > 0 && <button type="button" className="link-button" onClick={() => movePhotoFirst(url)}>Poner de portada</button>}
@@ -344,7 +334,6 @@ function PropertyForm({ id }: { id?: string }) {
               value={photosText}
               onChange={(e) => {
                 setPhotosText(e.target.value);
-                setTouched(true);
                 if (errors.photos) setErrors({ ...errors, photos: undefined });
               }}
               spellCheck={false}
@@ -415,7 +404,7 @@ function PropertyForm({ id }: { id?: string }) {
         <aside className="admin-preview" aria-label="Vista previa del anuncio">
           <p className="admin-preview-label">Vista previa del anuncio</p>
           <div className="admin-preview-photo">
-            <Photo src={preview.image?.split(' ')[0] || typeImage(preview.type)} fallback={typeImage(preview.type)} pixels={800} alt="" sizes="360px" />
+            <img src={photoSrc(preview.image?.split(' ')[0] || typeImage(preview.type), 800)} srcSet={photoSrcSet(preview.image?.split(' ')[0] || typeImage(preview.type))} alt="" sizes="360px" />
             <span className="admin-preview-badge">{operationLabel(preview.status)}</span>
           </div>
           <p className="admin-preview-price">{preview.price ? formatPrice(preview) : rent ? 'Precio al mes' : 'Precio'}</p>

@@ -1,0 +1,80 @@
+/* Buscador sin cajas: solo líneas */
+.home-search {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.home-search-ops {
+  display: flex;
+  gap: 28px;
+}
+
+.home-search-ops button {
+  padding: 0 0 6px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 600;
+  font-variation-settings: var(--opsz);
+  color: var(--pizarra);
+  cursor: pointer;
+}
+
+.home-search-ops button:hover {
+  color: var(--acento);
+}
+
+.home-search-ops button.is-active {
+  border-bottom-color: var(--acento);
+  color: var(--tinta);
+}
+
+.home-search-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.home-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--pizarra);
+}
+
+.home-field input,
+.home-field select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--tinta);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 17px;
+  color: var(--tinta);
+}
+
+.home-field input::placeholder {
+  color: var(--pizarra);
+}
+
+.home-field input:focus,
+.home-field select:focus {
+  border-bottom: 2px solid var(--acento);
+  outline: none;
+}
+
+.home-search-submit {
+  align-self: flex-start;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 0 32px;
+}

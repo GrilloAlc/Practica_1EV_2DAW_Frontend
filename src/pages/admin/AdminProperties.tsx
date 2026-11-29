@@ -3,11 +3,11 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { deactivateProperty, getPropertiesPage, reactivateProperty, updatePropertyStatus } from '../../api/properties';
 import { getErrorMessage } from '../../api/client';
 import { PROPERTY_STATUSES, PROPERTY_TYPES, formatNumber, formatPrice } from '../../utils/labels';
-import { coverPhoto, typeImage } from '../../utils/photos';
+import { coverPhoto, photoSrc, photoSrcSet } from '../../utils/photos';
 import { canonicalCity } from '../../utils/places';
-import Photo from '../../components/Photo';
 import { TableSkeleton } from '../../components/Skeleton';
-import { useConfirm } from '../../hooks/useConfirm';
+import ConfirmDialog from '../../components/ConfirmDialog';
+import type { Question } from '../../components/ConfirmDialog';
 import type { Page, Property } from '../../types';
 
 const PER_PAGE = 50;
@@ -25,7 +25,8 @@ function AdminProperties() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [city, setCity] = useState(searchParams.get('ciudad') || '');
-  const [confirm, confirmDialog] = useConfirm();
+  // Pregunta de la ventana "¿Seguro que…?" (null: no hay ventana abierta)
+  const [question, setQuestion] = useState<Question | null>(null);
   // Aviso que deja el formulario al guardar ("Casa guardada")
   const saved = (location.state as { saved?: string } | null)?.saved;
 
@@ -66,16 +67,23 @@ function AdminProperties() {
     setSearchParams(params, { replace: true });
   }
 
-  async function toggleActive(property: Property, active: boolean) {
-    if (active) {
-      const ok = await confirm({
-        title: '¿Dejar de publicar esta casa?',
-        message: <p>«{property.title}» dejará de verse en la web y en esta lista. Podrás deshacerlo justo después.</p>,
-        confirmLabel: 'Desactivar',
-        danger: true,
-      });
-      if (!ok) return;
+  // Desactivar pide confirmación; volver a activar se hace directamente
+  function toggleActive(property: Property, active: boolean) {
+    if (!active) {
+      saveActive(property, active);
+      return;
     }
+    setQuestion({
+      title: '¿Dejar de publicar esta casa?',
+      message: `«${property.title}» dejará de verse en la web y en esta lista. Podrás deshacerlo justo después.`,
+      confirmLabel: 'Desactivar',
+      danger: true,
+      onConfirm: () => saveActive(property, active),
+    });
+  }
+
+  // DELETE /properties/:id (la desactiva) o PUT /properties/:id/reactivate
+  async function saveActive(property: Property, active: boolean) {
     setBusy(property._id);
     try {
       if (active) {
@@ -93,15 +101,20 @@ function AdminProperties() {
   }
 
   // PUT /properties/:id/status: cambia solo el estado. Vendida y alquilada piden confirmación
-  async function changeStatus(property: Property, newStatus: string) {
-    if (newStatus === 'Vendida' || newStatus === 'Alquilada') {
-      const ok = await confirm({
-        title: `¿Marcar como ${newStatus.toLowerCase()}?`,
-        message: <p>«{property.title}» seguirá en la web, pero se verá como {newStatus.toLowerCase()} y ya no se podrá preguntar por ella como disponible.</p>,
-        confirmLabel: `Marcar como ${newStatus.toLowerCase()}`,
-      });
-      if (!ok) return;
+  function changeStatus(property: Property, newStatus: string) {
+    if (newStatus !== 'Vendida' && newStatus !== 'Alquilada') {
+      saveStatus(property, newStatus);
+      return;
     }
+    setQuestion({
+      title: `¿Marcar como ${newStatus.toLowerCase()}?`,
+      message: `«${property.title}» seguirá en la web, pero se verá como ${newStatus.toLowerCase()} y ya no se podrá preguntar por ella como disponible.`,
+      confirmLabel: `Marcar como ${newStatus.toLowerCase()}`,
+      onConfirm: () => saveStatus(property, newStatus),
+    });
+  }
+
+  async function saveStatus(property: Property, newStatus: string) {
     setBusy(property._id);
     try {
       await updatePropertyStatus(property._id, newStatus);
@@ -138,7 +151,7 @@ function AdminProperties() {
 
       {saved && <p className="notice" role="status">{saved}</p>}
       {error && <p className="field-error" role="alert">{error}</p>}
-      {confirmDialog}
+      {question && <ConfirmDialog question={question} onClose={() => setQuestion(null)} />}
 
       {deactivated.length > 0 && (
         <section className="admin-block" aria-labelledby="admin-deactivated-title">
@@ -220,7 +233,7 @@ function PropertyTable({ list, busy, onToggle, onStatus }: PropertyTableProps) {
           <tr key={p._id} className={p.isActive ? '' : 'admin-inactive'}>
             <td className="cell-title">
               <span className="admin-property">
-                <Photo className="admin-thumb" src={coverPhoto(p)} fallback={typeImage(p.type)} pixels={240} alt="" width={72} height={54} loading="lazy" sizes="72px" />
+                <img src={photoSrc(coverPhoto(p), 240)} srcSet={photoSrcSet(coverPhoto(p))} className="admin-thumb" alt="" width={72} height={54} loading="lazy" sizes="72px" />
                 {p.isActive ? <Link to={`/propiedades/${p._id}`} state={{ property: p }}>{p.title}</Link> : <strong>{p.title}</strong>}
               </span>
             </td>

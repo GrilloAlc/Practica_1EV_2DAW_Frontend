@@ -1,8 +1,7 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import './Properties.css';
-import '../components/Pagination.css';
 import PropertyCard from '../components/PropertyCard';
 import { PropertyListSkeleton } from '../components/Skeleton';
 import { getPropertiesPage } from '../api/properties';
@@ -11,7 +10,6 @@ import { getErrorMessage } from '../api/client';
 import { PROPERTY_TYPES, formatNumber, typePlurals } from '../utils/labels';
 import { canonicalCity, parseZone, zoneSuggestions, zoneText } from '../utils/places';
 import RangeSlider from '../components/RangeSlider';
-import { useSlowLoading } from '../hooks/useSlowLoading';
 import type { Page, Property } from '../types';
 
 const OPERATIONS = [
@@ -90,7 +88,18 @@ function Properties() {
 
   // Mientras llega la búsqueda nueva se dejan los resultados anteriores, algo apagados
   const loading = results?.key !== cacheKey && error?.key !== cacheKey;
-  const slow = useSlowLoading(loading && !results, cacheKey);
+  const waiting = loading && !results;
+  // El backend (Render, plan gratuito) se duerme y la primera petición puede tardar ~30 s:
+  // si la carga pasa de 5 segundos se enseña un aviso en vez de un esqueleto que no avanza
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!(waiting)) return;
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [waiting, cacheKey]);
   const failed = error?.key === cacheKey ? error.message : '';
   const properties = failed ? [] : results?.page.data || [];
   const total = failed ? 0 : results?.page.pagesData.total ?? 0;
@@ -260,7 +269,6 @@ interface FiltersFormProps {
 // Filtros del listado. Empiezan con lo que hay en la URL y se aplican al pulsar "Ver resultados"
 function FiltersForm({ open, onApply, onClear }: FiltersFormProps) {
   const [searchParams] = useSearchParams();
-  const citiesId = useId();
   const [status, setStatus] = useState(searchParams.get('status') || '');
   const rent = status === 'Disponible para alquilar';
   const [type, setType] = useState(searchParams.get('type') || '');
@@ -318,11 +326,11 @@ function FiltersForm({ open, onApply, onClear }: FiltersFormProps) {
           placeholder="Ciudad, provincia o código postal"
           value={zone}
           onChange={(e) => setZone(e.target.value)}
-          list={citiesId}
+          list="ciudades-filtro"
           autoComplete="off"
           aria-describedby="zona-ayuda"
         />
-        <datalist id={citiesId}>
+        <datalist id="ciudades-filtro">
           {zoneSuggestions().map((z) => <option key={z} value={z} />)}
         </datalist>
         <span id="zona-ayuda" className="field-help">Por ejemplo: Málaga, Madrid (provincia) o 28013.</span>

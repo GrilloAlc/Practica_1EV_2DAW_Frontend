@@ -2,14 +2,11 @@ import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import './NewTicket.css';
-import { createTicket } from '../api/tickets';
-import { useTicketOptions } from '../hooks/useTicketOptions';
-import UnsavedChangesGuard from '../components/UnsavedChangesGuard';
+import { createTicket, getTicketOptions } from '../api/tickets';
 import { getProperty } from '../api/properties';
 import { getErrorMessage } from '../api/client';
 import { TICKET_CATEGORIES, categoryLabels, formatPrice } from '../utils/labels';
-import { coverPhoto, typeImage } from '../utils/photos';
-import Photo from '../components/Photo';
+import { coverPhoto, photoSrc, photoSrcSet } from '../utils/photos';
 import type { Property } from '../types';
 
 const MIN_DESCRIPTION = 10;
@@ -29,7 +26,13 @@ function NewTicket() {
   );
   const [description, setDescription] = useState('');
   // Categorías válidas según el backend (GET /tickets/options)
-  const { categories } = useTicketOptions();
+  // Categorías: las da el backend (getTicketOptions). Mientras llegan, o si falla, las de utils/labels.ts
+  const [categories, setCategories] = useState(TICKET_CATEGORIES);
+  useEffect(() => {
+    getTicketOptions()
+      .then((options) => setCategories(options.categories))
+      .catch(() => {});
+  }, []);
   const [property, setProperty] = useState<Property | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -95,10 +98,9 @@ function NewTicket() {
 
       <div className="new-ticket">
         <form className="form-box" onSubmit={handleSubmit}>
-          <UnsavedChangesGuard when={description.trim() !== '' && !sending} />
           {property && (
             <Link to={`/propiedades/${property._id}`} className="new-ticket-property">
-              <Photo src={coverPhoto(property)} fallback={typeImage(property.type)} pixels={240} alt="" width={96} height={72} sizes="96px" />
+              <img src={photoSrc(coverPhoto(property), 240)} srcSet={photoSrcSet(coverPhoto(property))} alt="" width={96} height={72} sizes="96px" />
               <span>
                 <span className="new-ticket-property-label">Preguntas por</span>
                 <strong>{property.title}</strong>

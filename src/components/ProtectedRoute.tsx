@@ -3,8 +3,10 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { homeForRole } from '../utils/redirect';
 
-// Solo muestra las rutas de dentro si hay sesión y el rol está permitido
-function RequireAuth({ roles }: { roles?: string[] }) {
+// Rutas privadas (en App.tsx): solo deja pasar si hay sesión (useAuth) y el rol está en "roles".
+// Sin sesión manda a /acceso; con otro rol enseña un aviso. Las páginas de dentro se descargan al abrirlas
+// (lazy en App.tsx): mientras llegan se ve "Cargando…"
+function ProtectedRoute({ roles }: { roles?: string[] }) {
   const { user } = useAuth();
   const location = useLocation();
 
@@ -26,19 +28,10 @@ function RequireAuth({ roles }: { roles?: string[] }) {
   }
 
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<main className="page"><p className="loading">Cargando…</p></main>}>
       <Outlet />
     </Suspense>
   );
 }
 
-// Mientras se descarga una página con sesión: un esqueleto discreto, sin saltos
-export function PageLoading() {
-  return (
-    <main className="page" aria-busy="true">
-      <p className="loading">Cargando…</p>
-    </main>
-  );
-}
-
-export default RequireAuth;
+export default ProtectedRoute;

@@ -1,11 +1,9 @@
-import { ViewTransition } from 'react';
 import { Link } from 'react-router-dom';
 import './PropertyCard.css';
-import Photo from './Photo';
 import type { Property } from '../types';
 import { useAuth } from '../context/useAuth';
 import { formatNumber, formatPrice, operationLabel } from '../utils/labels';
-import { coverPhoto, propertyPhotos, typeImage } from '../utils/photos';
+import { coverPhoto, propertyPhotos, photoSrc, photoSrcSet } from '../utils/photos';
 
 // Anuncio en horizontal, como en los portales: foto a la izquierda y datos a la derecha
 function PropertyCard({ property, priority = false }: { property: Property; priority?: boolean }) {
@@ -22,18 +20,7 @@ function PropertyCard({ property, priority = false }: { property: Property; prio
     <article className="property-card">
       <div className="property-card-photo">
         <Link to={detailUrl} state={linkState} tabIndex={-1} aria-hidden="true">
-          <ViewTransition name={`foto-${property._id}`} share="morph" default="none">
-            <Photo
-              src={coverPhoto(property)}
-              fallback={typeImage(property.type)}
-              pixels={800}
-              alt=""
-              width={1200}
-              height={800}
-              loading={priority ? 'eager' : 'lazy'}
-              sizes="(max-width: 640px) 100vw, (max-width: 900px) 46vw, 480px"
-            />
-          </ViewTransition>
+            <img src={photoSrc(coverPhoto(property), 800)} srcSet={photoSrcSet(coverPhoto(property))} alt="" width={1200} height={800} loading={priority ? 'eager' : 'lazy'} sizes="(max-width: 640px) 100vw, (max-width: 900px) 46vw, 480px" />
         </Link>
         <span className="property-card-badge">{operationLabel(property.status)}</span>
         {photoCount > 1 && <span className="property-card-count">{photoCount} fotos</span>}

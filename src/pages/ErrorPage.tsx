@@ -1,11 +1,11 @@
 import { useRouteError } from 'react-router-dom';
-import '../pages/NotFound.css';
-import { Logo } from './Layout';
+import './NotFound.css';
+import Logo from '../components/Logo';
 import { PHONE, PHONE_HREF } from '../utils/company';
 
-// Pantalla para cuando algo falla al pintar una página (en vez del mensaje técnico de React Router).
+// Página de error (errorElement en App.tsx): sale cuando algo falla al pintar una página, (en vez del mensaje técnico de React Router).
 // Lo más habitual es tener abierta una versión antigua de la web tras publicar otra: recargar lo arregla
-function RouteError() {
+function ErrorPage() {
   // El detalle queda en la consola para quien tenga que arreglarlo
   console.error(useRouteError());
 
@@ -30,4 +30,4 @@ function RouteError() {
   );
 }
 
-export default RouteError;
+export default ErrorPage;

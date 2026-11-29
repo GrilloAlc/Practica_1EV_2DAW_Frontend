@@ -1,11 +1,10 @@
 import { Suspense } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import './Admin.css';
-import { Logo } from '../../components/Layout';
-import { PageLoading } from '../../components/RequireAuth';
+import Logo from '../../components/Logo';
 import { useAuth } from '../../context/useAuth';
 
-// Menú lateral de las páginas de administración
+// Panel de administración: menú lateral y, al lado, la página del panel que toque (<Outlet />)
 function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -43,7 +42,7 @@ function AdminLayout() {
       </aside>
 
       <div className="admin-main" id="contenido" tabIndex={-1}>
-        <Suspense fallback={<PageLoading />}>
+        <Suspense fallback={<main className="page"><p className="loading">Cargando…</p></main>}>
           <Outlet />
         </Suspense>
       </div>

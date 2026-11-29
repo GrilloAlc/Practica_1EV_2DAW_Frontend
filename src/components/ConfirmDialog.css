@@ -35,7 +35,7 @@
   gap: 12px;
 }
 
-/* Ventana con formulario (FormDialog): un poco más ancha y con los campos en columna */
+/* Ventana con formulario (FormDialog de la página de usuarios): un poco más ancha y con los campos en columna */
 .form-dialog {
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);

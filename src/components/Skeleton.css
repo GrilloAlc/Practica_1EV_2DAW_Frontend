@@ -42,25 +42,6 @@
   gap: 12px;
 }
 
-/* Tarjeta vertical del inicio */
-.skeleton-tile {
-  border: 1px solid var(--linea);
-  border-radius: var(--radio);
-  overflow: hidden;
-}
-
-.skeleton-tile-photo {
-  aspect-ratio: 4 / 3;
-  border-radius: 0;
-}
-
-.skeleton-tile-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 18px 18px;
-}
-
 /* Ficha */
 .skeleton-detail-photo {
   height: min(56vh, 520px);

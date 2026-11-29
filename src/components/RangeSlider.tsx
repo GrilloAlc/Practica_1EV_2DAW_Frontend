@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import type { CSSProperties } from 'react';
 import './RangeSlider.css';
 
@@ -17,7 +16,7 @@ interface RangeSliderProps {
 // Barra con dos tiradores para elegir un mínimo y un máximo. Son dos <input type="range"> nativos
 // superpuestos: se usan con el teclado (flechas, Inicio, Fin) y los lectores de pantalla los leen solos
 function RangeSlider({ label, min, max, step, value, onChange, format }: RangeSliderProps) {
-  const id = useId();
+  const id = 'rango-' + label.toLowerCase().replace(/[^a-z]+/g, '-');
   const [low, high] = value;
   const percent = (n: number) => ((n - min) / (max - min)) * 100;
   const highText = high >= max ? 'Sin límite' : format(high);

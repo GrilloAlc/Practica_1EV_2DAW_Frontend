@@ -1,42 +1,38 @@
 import { useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
 import './ConfirmDialog.css';
 
-export interface ConfirmOptions {
+// Lo que pregunta la ventana y qué hacer si se acepta
+export interface Question {
   title: string;
-  message?: ReactNode;
+  message: string;
   confirmLabel: string;
-  cancelLabel?: string;
   // Acciones que no tienen vuelta atrás fácil (cerrar, desactivar): botón en vino
   danger?: boolean;
+  onConfirm: () => void;
 }
 
-// Ventana de confirmación antes de las acciones importantes (cerrar una consulta, desactivar una casa…).
-// Es un <dialog> modal: el foco queda dentro, Esc cancela y al cerrar vuelve al botón que la abrió.
-// Se usa con el hook useConfirm (hooks/useConfirm.tsx)
-function ConfirmDialog({ title, message, confirmLabel, cancelLabel = 'Cancelar', danger, onAnswer }: ConfirmOptions & { onAnswer: (ok: boolean) => void }) {
+// Ventana "¿Seguro que…?" antes de las acciones importantes. Se usa en la ficha del ticket (cerrar, rechazar
+// la reapertura) y en el panel (desactivar una casa o un usuario, marcar como vendida, cambiar el rol).
+// Cada página guarda la pregunta en un useState y la pinta así:
+//   {question && <ConfirmDialog question={question} onClose={() => setQuestion(null)} />}
+// Es un <dialog> del navegador: showModal() lo abre encima de todo y Esc lo cierra
+function ConfirmDialog({ question, onClose }: { question: Question; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const answered = useRef(false);
 
-  // Se abre al montarse y se cierra al desmontarse, devolviendo el foco al botón que la abrió.
-  // Esc se recoge con "cancel" (no con "close": en desarrollo React monta dos veces y ese evento llega tarde)
+  // Al aparecer se abre y el foco va a "Cancelar" (así un Enter sin querer no ejecuta la acción)
   useEffect(() => {
     const dialog = ref.current;
-    const previous = document.activeElement as HTMLElement | null;
     if (dialog && !dialog.open) dialog.showModal();
-    // El foco empieza en "Cancelar": así un Enter sin querer no ejecuta la acción
     cancelRef.current?.focus();
     return () => {
       if (dialog?.open) dialog.close();
-      previous?.focus?.();
     };
   }, []);
 
-  function answer(ok: boolean) {
-    if (answered.current) return;
-    answered.current = true;
-    onAnswer(ok);
+  function accept() {
+    onClose();
+    question.onConfirm();
   }
 
   return (
@@ -46,17 +42,17 @@ function ConfirmDialog({ title, message, confirmLabel, cancelLabel = 'Cancelar',
       aria-labelledby="confirm-title"
       onCancel={(e) => {
         e.preventDefault();
-        answer(false);
+        onClose();
       }}
     >
-      <h2 id="confirm-title">{title}</h2>
-      {message && <div className="confirm-message">{message}</div>}
+      <h2 id="confirm-title">{question.title}</h2>
+      <p className="confirm-message">{question.message}</p>
       <div className="confirm-actions">
-        <button type="button" className={danger ? 'btn btn-acento' : 'btn'} onClick={() => answer(true)}>
-          {confirmLabel}
+        <button type="button" className={question.danger ? 'btn btn-acento' : 'btn'} onClick={accept}>
+          {question.confirmLabel}
         </button>
-        <button ref={cancelRef} type="button" className="btn btn-outline" onClick={() => answer(false)}>
-          {cancelLabel}
+        <button ref={cancelRef} type="button" className="btn btn-outline" onClick={onClose}>
+          Cancelar
         </button>
       </div>
     </dialog>

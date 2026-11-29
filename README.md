@@ -124,13 +124,77 @@ Deben existir en la base de datos del backend desplegado. Todo lo que muestra la
 
 ```
 src/
-  api/          fetch a la API (client.ts) y una función por endpoint
-  components/   piezas compartidas: menú y pie, tarjetas de casas, carrusel, esqueletos de carga…
-  context/      sesión del usuario (AuthProvider)
-  pages/        una página por ruta; pages/admin para el panel de administración
-  utils/        textos de estados y prioridades, formato de precios y fechas
-  App.tsx       rutas de la web
+  main.tsx      arranca React y pinta <App />
+  App.tsx       las rutas de la web: qué página sale en cada dirección
+  api/          las peticiones al backend: client.ts hace el fetch y hay una función por endpoint
+  context/      la sesión del usuario (AuthProvider y useAuth)
+  components/   piezas que se ven en pantalla y se usan dentro de las páginas
+  pages/        una página por ruta; pages/admin es el panel de administración
+  utils/        datos fijos y funciones de ayuda (textos, precios, ciudades, fotos)
 ```
+
+### Cómo viajan los datos
+
+1. Una **página** necesita datos (por ejemplo, Propiedades necesita las casas).
+2. Llama a una función de **`api/`** (`getPropertiesPage` de `api/properties.ts`).
+3. Esa función usa `api.get` de **`api/client.ts`**, que hace el `fetch` a `/api/properties` con el token si hay
+   sesión.
+4. El **backend** comprueba la petición (el token y el rol, en `middleware/tokenAuthorization.js`) y responde.
+5. La página guarda la respuesta en un `useState` y se la pasa a sus **componentes** (cada casa a `PropertyCard`).
+
+La sesión funciona igual en toda la web: `AuthProvider` (en `App.tsx`) guarda el usuario y cualquier componente
+lo lee con `useAuth()`. `ProtectedRoute` lo usa para dejar pasar solo a quien tiene sesión y el rol adecuado.
+
+### Componentes
+
+| Componente | Qué es | Dónde se usa | De dónde salen sus datos |
+|---|---|---|---|
+| `Navbar` | Menú de arriba | Todas las páginas públicas (`PublicLayout` en `App.tsx`) | El usuario de `useAuth()` |
+| `Footer` | Pie con enlaces, contacto y textos legales | Todas las páginas públicas | `useAuth()` y `utils/company.ts` |
+| `Logo` | El logo de CataHome | `Navbar`, `Footer`, Acceso, panel y página de error | — |
+| `ProtectedRoute` | Solo deja pasar con sesión y con el rol correcto | Rutas privadas en `App.tsx` | `useAuth()` |
+| `SearchBar` | Buscador: Comprar o Alquilar, ciudad, tipo y precio | Inicio | No pide nada: abre Propiedades con los filtros |
+| `HeroCarousel` | Fotos grandes de las casas de portada | Inicio | Las casas que pide el Inicio con `getProperties` |
+| `PropertyCard` | Tarjeta de una casa en el listado | Propiedades | Cada casa de `getPropertiesPage` |
+| `PropertyCardSmall` | Tarjeta pequeña de una casa | Ficha de la casa ("Otras casas en…") | Las casas de `getProperties` |
+| `PropertyGallery` | Galería de fotos y vista a pantalla completa | Ficha de la casa | Las fotos de la casa de `getProperty` |
+| `MortgageCalculator` | Calculadora de la cuota de la hipoteca | Ficha de la casa | El precio de la casa |
+| `PropertyMap` | Mapa de la zona (teselas de OpenStreetMap) | Ficha de la casa | Las coordenadas de la dirección |
+| `RangeSlider` | Barra de mínimo y máximo | Propiedades (precio y metros) | Los filtros de la dirección de la página |
+| `AddressSearch` | Buscador de direcciones reales | Formulario de casas del panel | El servicio de mapas Photon |
+| `ConfirmDialog` | Ventana "¿Seguro que…?" | Ficha del ticket, casas y usuarios del panel | La pregunta que guarda cada página |
+| `Skeleton` | Cajas grises mientras se carga | Propiedades, ficha, tickets y panel | — |
+
+### Páginas y la API que usan
+
+| Página | Ruta | Funciones de `api/` | Endpoints del backend |
+|---|---|---|---|
+| Inicio (`Home`) | `/` | `getProperties`, `getPropertiesPage` | `GET /properties` |
+| Propiedades | `/propiedades` | `getPropertiesPage` | `GET /properties` |
+| Ficha de la casa (`PropertyDetail`) | `/propiedades/:id` | `getProperty`, `getProperties` | `GET /properties/:id`, `GET /properties` |
+| Acceso (`Auth`) | `/acceso` | `login`, `register`, `getMe` (desde `AuthProvider`) | `POST /users/login`, `POST /users/register`, `GET /users/me` |
+| Perfil | `/perfil` | `updateMe` | `PUT /users/me` |
+| Lista de tickets (`Tickets`) | `/mis-tickets`, `/agente/tickets`, `/admin/tickets` | `getTicketsPage`, `getTicketOptions`, `getAllUsers`, `searchUsers` | `GET /tickets`, `GET /tickets/options`, `GET /users`, `GET /users/search` |
+| Nueva consulta (`NewTicket`) | `/mis-tickets/nuevo` | `createTicket`, `getTicketOptions`, `getProperty` | `POST /tickets`, `GET /tickets/options`, `GET /properties/:id` |
+| Ficha del ticket (`TicketDetail`) | `/…/tickets/:id` | `getTicket`, `addMessage`, `updateStatus`, `updatePriority`, `assignTicket`, `reopenTicket`, `denyReopen`, `getTicketOptions`, `getAllUsers` | `GET /tickets/:id`, `POST /ticket-messages`, `PUT /tickets/:id/status`, `/priority`, `/assign`, `POST /tickets/:id/reopen`, `PUT /tickets/:id/reopen-request/deny` |
+| Resumen del panel (`AdminDashboard`) | `/admin` | `getDashboard`, `getTicketStats`, `getTicketsByAgent`, `getPropertyStats`, `getUserStats`, `getTicketsPage`, `getAllUsers` | `GET /stats/…`, `GET /tickets`, `GET /users` |
+| Actividad (`AdminActivity`) | `/admin/actividad` | `getActivityPage` | `GET /ticket-history` |
+| Casas del panel (`AdminProperties`) | `/admin/propiedades` | `getPropertiesPage`, `deactivateProperty`, `reactivateProperty`, `updatePropertyStatus` | `GET /properties`, `DELETE /properties/:id`, `PUT /properties/:id/reactivate`, `/status` |
+| Formulario de casa (`AdminPropertyForm`) | `/admin/propiedades/nueva`, `/…/:id/editar` | `getProperty`, `createProperty`, `updateProperty` | `GET /properties/:id`, `POST /properties`, `PUT /properties/:id` |
+| Usuarios (`AdminUsers`) | `/admin/usuarios` | `getUsersPage`, `getUser`, `createUser`, `updateUser`, `changeRole`, `setUserActive`, `setUserPassword` | `GET /users`, `GET /users/:id`, `POST /users`, `PUT /users/:id`, `/role`, `/activate`, `/deactivate`, `/password` |
+| Nosotros, Aviso legal, Privacidad, Cookies, 404 | `/sobre-nosotros`, `/aviso-legal`… | — | — |
+
+Los permisos los comprueba siempre el backend: el frontend solo esconde lo que cada rol no puede usar y, si el
+backend responde 403 o 404, la página lo explica.
+
+### `utils/`
+
+- `labels.ts`: los textos de estados, prioridades, categorías y roles, y el formato de precios y fechas.
+- `places.ts`: las ciudades y provincias del buscador y la búsqueda de direcciones del formulario de casas.
+  La lista de ciudades se podrá quitar cuando el backend tenga `GET /properties/cities` (ver `CAMBIOS_BACKEND.md`).
+- `photos.ts`: saca las fotos de una casa del campo `image` y pide a Unsplash cada foto al tamaño justo.
+- `company.ts`: teléfono, correo y datos legales de la empresa.
+- `redirect.ts`: a qué página se va después de iniciar sesión, según el rol.
 
 ## Marca
 

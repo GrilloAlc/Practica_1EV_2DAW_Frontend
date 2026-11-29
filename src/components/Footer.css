@@ -1,0 +1,113 @@
+/* ---------- Pie ---------- */
+
+.footer {
+  background: var(--acento-oscuro);
+  color: #e9d9dc;
+  font-size: 15px;
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 40px;
+  padding: 72px var(--margen) 48px;
+}
+
+.footer .logo {
+  font-size: 40px;
+}
+
+.footer-brand p {
+  margin: 12px 0 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-variation-settings: var(--opsz);
+  color: #e9d9dc;
+}
+
+.footer-title {
+  margin: 0 0 14px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  font-variation-settings: normal;
+  letter-spacing: 0.02em;
+  color: #c9a9b0;
+}
+
+.footer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer a {
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Enlaces del pie con altura cómoda para el dedo */
+.footer-list a {
+  display: inline-block;
+  padding: 6px 0;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer-bottom a {
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-underline-offset: 3px;
+}
+
+.footer-bottom p {
+  margin: 0;
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.footer-legal a {
+  display: inline-block;
+  padding: 4px 0;
+  color: #f1dfe3;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 20px var(--margen) 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  color: #c9a9b0;
+}
+
+@media (max-width: 860px) {
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    padding-top: 48px;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}

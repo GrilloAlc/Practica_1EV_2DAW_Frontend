@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './About.css';
 import { useAuth } from '../context/useAuth';
-import Photo from '../components/Photo';
-import { typeImage } from '../utils/photos';
+import { photoSrc, photoSrcSet } from '../utils/photos';
 import { EMAIL, PHONE, PHONE_HREF } from '../utils/company';
 
 // Las tres promesas del inicio, contadas como un manifiesto: qué significa cada una en la web
@@ -35,25 +33,6 @@ function About() {
   const { user } = useAuth();
   const canAsk = !user || user.role === 'CLIENTE';
 
-  // La foto se marca como visible cuando entra en pantalla (una sola vez) y el CSS la hace aparecer
-  const photoRef = useRef<HTMLDivElement>(null);
-  const [photoVisible, setPhotoVisible] = useState(false);
-  useEffect(() => {
-    const el = photoRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setPhotoVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <main className="about">
       <title>Nosotros y preguntas frecuentes · CataHome</title>
@@ -80,16 +59,8 @@ function About() {
       </section>
 
       {/* La foto va después de las promesas para que no se vea al entrar, y aparece al llegar a ella */}
-      <div ref={photoRef} className={photoVisible ? 'about-photo is-visible' : 'about-photo'}>
-        <Photo
-          src="https://images.unsplash.com/photo-1493809842364-78817add7ffb"
-          fallback={typeImage('Piso')}
-          pixels={1600}
-          alt="Salón con ventanales y luz de mañana"
-          width={1600}
-          height={900}
-          sizes="100vw"
-        />
+      <div className="about-photo">
+        <img src={photoSrc('https://images.unsplash.com/photo-1493809842364-78817add7ffb', 1600)} srcSet={photoSrcSet('https://images.unsplash.com/photo-1493809842364-78817add7ffb')} alt="Salón con ventanales y luz de mañana" width={1600} height={900} sizes="100vw" />
       </div>
 
       <div className="about-inner about-columns">

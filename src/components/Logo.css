@@ -1,0 +1,30 @@
+/* ---------- Logotipo ---------- */
+
+.logo {
+  /* La C es el símbolo: tinta con el tejado en vino */
+  --logo-c: currentColor;
+  --logo-roof: var(--acento);
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  font-variation-settings: var(--opsz);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--tinta);
+}
+
+.logo-light {
+  --logo-roof: currentColor;
+  color: #fff;
+}
+
+/* El símbolo ocupa el sitio de la C: misma altura que las mayúsculas y apoyado en la línea base */
+.logo-symbol {
+  flex: none;
+  width: 0.8em;
+  height: 0.83em;
+  margin-right: 0.02em;
+  transform: translateY(0.084em);
+}

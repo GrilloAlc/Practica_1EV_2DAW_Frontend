@@ -1,13 +1,14 @@
 import './Skeleton.css';
 
-// Cajas grises con la forma del contenido que se está cargando
+// Cajas grises con la forma de lo que se está cargando: la lista de casas (Propiedades), la ficha de una casa
+// (PropertyDetail y el formulario del panel) y las tablas (tickets y páginas del panel)
 
 function Bar({ width = '100%', height = 14, className = '' }: { width?: string | number; height?: number; className?: string }) {
   return <span className={'skeleton ' + className} style={{ width, height }} />;
 }
 
 // Anuncio horizontal del listado
-export function PropertyCardSkeleton() {
+function PropertyCardSkeleton() {
   return (
     <div className="skeleton-card" aria-hidden="true">
       <span className="skeleton skeleton-card-photo" />
@@ -31,25 +32,6 @@ export function PropertyListSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="properties-list" role="status" aria-label="Cargando casas">
       {Array.from({ length: count }, (_, i) => <PropertyCardSkeleton key={i} />)}
-    </div>
-  );
-}
-
-// Tarjeta vertical del inicio
-export function ListingGridSkeleton({ count = 6 }: { count?: number }) {
-  return (
-    <div className="home-grid" role="status" aria-label="Cargando casas">
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="skeleton-tile" aria-hidden="true">
-          <span className="skeleton skeleton-tile-photo" />
-          <div className="skeleton-tile-body">
-            <Bar width="45%" height={24} />
-            <Bar width="35%" />
-            <Bar width="80%" height={16} />
-            <Bar width="50%" />
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

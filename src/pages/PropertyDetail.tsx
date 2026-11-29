@@ -1,19 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import './PropertyDetail.css';
-import '../components/PropertyTile.css';
+import '../components/PropertyCardSmall.css';
 import { getProperties, getProperty } from '../api/properties';
 import { getErrorMessage, getErrorStatus } from '../api/client';
 import { useAuth } from '../context/useAuth';
 import { formatNumber, formatPrice, isRentStatus } from '../utils/labels';
-import { propertyPhotos, typeImage } from '../utils/photos';
+import { propertyPhotos } from '../utils/photos';
 import { PHONE, PHONE_HREF } from '../utils/company';
-import { useSlowLoading } from '../hooks/useSlowLoading';
 import type { Property } from '../types';
 import MortgageCalculator from '../components/MortgageCalculator';
 import PropertyGallery from '../components/PropertyGallery';
-import PropertyTile from '../components/PropertyTile';
-import StaticMap from '../components/StaticMap';
+import PropertyCardSmall from '../components/PropertyCardSmall';
+import PropertyMap from '../components/PropertyMap';
 import { DetailSkeleton } from '../components/Skeleton';
 
 function PropertyDetail() {
@@ -32,7 +31,18 @@ function PropertyPage({ id }: { id: string }) {
   const [error, setError] = useState<{ status: number | null; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [similar, setSimilar] = useState<Property[] | null>(null);
-  const slow = useSlowLoading(!property && !error, id + attempt);
+  const waiting = !property && !error;
+  // El backend (Render, plan gratuito) se duerme y la primera petición puede tardar ~30 s:
+  // si la carga pasa de 5 segundos se enseña un aviso en vez de un esqueleto que no avanza
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!(waiting)) return;
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [waiting, id, attempt]);
 
   useEffect(() => {
     let current = true;
@@ -144,7 +154,7 @@ function PropertyPage({ id }: { id: string }) {
         <Link to="/">Inicio</Link> / <Link to="/propiedades">Casas</Link> / <Link to={cityUrl}>{address.city}</Link>
       </p>
 
-      <PropertyGallery photos={photos} title={property.title} fallback={typeImage(property.type)} transitionName={`foto-${property._id}`} badge={property.status} />
+      <PropertyGallery photos={photos} title={property.title} badge={property.status} />
 
       <div className="detail-layout">
         <div className="detail-main">
@@ -197,7 +207,7 @@ function PropertyPage({ id }: { id: string }) {
               {address.postalCode} {address.city}, {address.province}
             </p>
             {coords ? (
-              <StaticMap lat={coords.lat} lng={coords.lng} href={mapUrl} label={`Ver ${address.street} ${address.number || ''} en el mapa de OpenStreetMap`} />
+              <PropertyMap lat={coords.lat} lng={coords.lng} href={mapUrl} label={`Ver ${address.street} ${address.number || ''} en el mapa de OpenStreetMap`} />
             ) : null}
             <a className="link-button detail-map-link" href={mapUrl} target="_blank" rel="noreferrer">
               Abrir en OpenStreetMap
@@ -260,7 +270,7 @@ function PropertyPage({ id }: { id: string }) {
           </div>
           <div className="tile-grid">
             {similar.map((p) => (
-              <PropertyTile key={p._id} property={p} />
+              <PropertyCardSmall key={p._id} property={p} />
             ))}
           </div>
         </section>

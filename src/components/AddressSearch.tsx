@@ -1,11 +1,10 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './AddressSearch.css';
 import { formatAddress, searchAddresses } from '../utils/places';
 import type { FoundAddress } from '../utils/places';
 
 // Campo de búsqueda con sugerencias de direcciones reales mientras se escribe
 function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void }) {
-  const id = useId();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<FoundAddress[]>([]);
   const [open, setOpen] = useState(false);
@@ -73,16 +72,16 @@ function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void
 
   return (
     <div className="address-search">
-      <label className="field" htmlFor={`${id}-input`}>
+      <label className="field" htmlFor="direccion-input">
         Buscar dirección
         <input
-          id={`${id}-input`}
+          id="direccion-input"
           type="search"
           role="combobox"
           aria-expanded={showList}
-          aria-controls={`${id}-list`}
+          aria-controls="direccion-list"
           aria-autocomplete="list"
-          aria-activedescendant={active >= 0 ? `${id}-option-${active}` : undefined}
+          aria-activedescendant={active >= 0 ? `direccion-option-${active}` : undefined}
           autoComplete="off"
           placeholder="Calle y número, por ejemplo: Calle Mayor 10, Madrid"
           value={query}
@@ -99,14 +98,14 @@ function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void
       {error && <p className="field-error" role="alert">{error}</p>}
 
       {showList && (
-        <ul id={`${id}-list`} role="listbox" className="address-search-list">
+        <ul id="direccion-list" role="listbox" className="address-search-list">
           {results.length === 0 && !searching ? (
             <li className="address-search-empty">No se encuentra esa dirección en España. Prueba con la calle y la ciudad.</li>
           ) : (
             results.map((a, i) => (
               <li
                 key={`${a.lat},${a.lng},${i}`}
-                id={`${id}-option-${i}`}
+                id={`direccion-option-${i}`}
                 role="option"
                 aria-selected={i === active}
                 className={i === active ? 'is-active' : ''}

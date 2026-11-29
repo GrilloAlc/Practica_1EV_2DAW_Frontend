@@ -2,15 +2,19 @@ import { useEffect, useState } from 'react';
 import type { ReactNode, SyntheticEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import './TicketDetail.css';
-import { addMessage, assignTicket, denyReopen, getTicket, reopenTicket, updatePriority, updateStatus } from '../api/tickets';
+import { addMessage, assignTicket, denyReopen, getTicket, getTicketOptions, reopenTicket, updatePriority, updateStatus } from '../api/tickets';
 import { getAllUsers } from '../api/users';
 import { getErrorMessage, getErrorStatus } from '../api/client';
 import { useAuth } from '../context/useAuth';
 import type { Message, StatusChange, Ticket, User } from '../types';
+import type { TicketOptions } from '../api/tickets';
 import { TableSkeleton } from '../components/Skeleton';
-import { useConfirm } from '../hooks/useConfirm';
-import { useTicketOptions } from '../hooks/useTicketOptions';
+import ConfirmDialog from '../components/ConfirmDialog';
+import type { Question } from '../components/ConfirmDialog';
 import {
+  TICKET_CATEGORIES,
+  TICKET_PRIORITIES,
+  TICKET_STATUSES,
   categoryLabels,
   formatDate,
   formatDateTime,
@@ -57,7 +61,14 @@ function TicketDetail() {
 
 function TicketPage({ id }: { id: string }) {
   const { user } = useAuth();
-  const options = useTicketOptions();
+  // Estados, prioridades y categorías: los da el backend (getTicketOptions).
+  // Mientras llegan, o si falla, se usan las listas de utils/labels.ts
+  const [options, setOptions] = useState<TicketOptions>({ categories: TICKET_CATEGORIES, priorities: TICKET_PRIORITIES, statuses: TICKET_STATUSES });
+  useEffect(() => {
+    getTicketOptions()
+      .then(setOptions)
+      .catch(() => {});
+  }, []);
   const location = useLocation();
   const isCustomer = user!.role === 'CLIENTE';
   const isAdmin = user!.role === 'ADMIN';
@@ -75,7 +86,8 @@ function TicketPage({ id }: { id: string }) {
   const [notice, setNotice] = useState('');
   // Acción en curso: mientras tanto los botones no se pueden volver a pulsar
   const [busy, setBusy] = useState(false);
-  const [confirm, confirmDialog] = useConfirm();
+  // Pregunta de la ventana "¿Seguro que…?" (null: no hay ventana abierta)
+  const [question, setQuestion] = useState<Question | null>(null);
 
   // El ticket llega con sus mensajes y su historial de estados en una sola petición
   useEffect(() => {
@@ -179,17 +191,22 @@ function TicketPage({ id }: { id: string }) {
     setBusy(false);
   }
 
-  async function changeStatus(status: string) {
-    if (status === 'CERRADO') {
-      const ok = await confirm({
-        title: isCustomer ? '¿Confirmas que está resuelta?' : '¿Cerrar este ticket?',
-        message: <p>{isCustomer ? 'La consulta se cerrará y ya no se podrá escribir en ella. Si necesitas algo más, podrás abrir una nueva.' : 'Una vez cerrado no se pueden añadir mensajes ni cambiar el agente o la prioridad.'}</p>,
-        confirmLabel: isCustomer ? 'Sí, cerrarla' : 'Cerrar ticket',
-        danger: true,
-      });
-      if (!ok) return;
+  // Cerrar pide confirmación; el resto de estados se cambian directamente
+  function changeStatus(status: string) {
+    const save = () => run(() => updateStatus(id, status), 'Estado actualizado.');
+    if (status !== 'CERRADO') {
+      save();
+      return;
     }
-    await run(() => updateStatus(id, status), 'Estado actualizado.');
+    setQuestion({
+      title: isCustomer ? '¿Confirmas que está resuelta?' : '¿Cerrar este ticket?',
+      message: isCustomer
+        ? 'La consulta se cerrará y ya no se podrá escribir en ella. Si necesitas algo más, podrás abrir una nueva.'
+        : 'Una vez cerrado no se pueden añadir mensajes ni cambiar el agente o la prioridad.',
+      confirmLabel: isCustomer ? 'Sí, cerrarla' : 'Cerrar ticket',
+      danger: true,
+      onConfirm: save,
+    });
   }
 
   async function askReopen() {
@@ -197,13 +214,13 @@ function TicketPage({ id }: { id: string }) {
   }
 
   // El admin rechaza la petición de reapertura: el ticket sigue resuelto
-  async function rejectReopen() {
-    const ok = await confirm({
+  function rejectReopen() {
+    setQuestion({
       title: '¿Rechazar la reapertura?',
-      message: <p>El ticket seguirá resuelto y el cliente podrá confirmar el cierre.</p>,
+      message: 'El ticket seguirá resuelto y el cliente podrá confirmar el cierre.',
       confirmLabel: 'Rechazar',
+      onConfirm: () => run(() => denyReopen(id), 'Petición de reapertura rechazada.'),
     });
-    if (ok) await run(() => denyReopen(id), 'Petición de reapertura rechazada.');
   }
 
   async function sendReply(e: SyntheticEvent) {
@@ -231,7 +248,7 @@ function TicketPage({ id }: { id: string }) {
   return (
     <main className="page">
       <title>{`${ticket.code} · ${ticket.subject} · CataHome`}</title>
-      {confirmDialog}
+      {question && <ConfirmDialog question={question} onClose={() => setQuestion(null)} />}
       {/* ".." vuelve a la lista de la que se viene */}
       <p className="breadcrumb"><Link to=".." relative="path">{isCustomer ? 'Volver a mis consultas' : 'Volver a la lista'}</Link></p>
 

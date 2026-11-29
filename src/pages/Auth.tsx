@@ -3,7 +3,7 @@ import type { SyntheticEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './Auth.css';
 import { useAuth } from '../context/useAuth';
-import { Logo } from '../components/Layout';
+import Logo from '../components/Logo';
 import { getErrorMessage, SESSION_EXPIRED_FLAG } from '../api/client';
 import { pageAfterLogin } from '../utils/redirect';
 
@@ -105,8 +105,7 @@ function Auth() {
               Ya has entrado como {user.name}. <Link to="/perfil">Ir a mi perfil</Link>
             </p>
           )}
-          {ended === 'caducada' && mode === 'login' && <p className="notice" role="status">Tu sesión ha caducado. Vuelve a entrar para seguir donde estabas.</p>}
-          {ended === 'desactivada' && <p className="field-error" role="status">Tu cuenta está desactivada. Escríbenos para volver a activarla.</p>}
+          {ended && mode === 'login' && <p className="notice" role="status">Tu sesión ha caducado. Vuelve a entrar para seguir donde estabas.</p>}
 
           <form onSubmit={handleSubmit} noValidate={false}>
             {mode === 'register' && (

@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import './NotFound.css';
 import { PHONE, PHONE_HREF } from '../utils/company';
-import { typeImage } from '../utils/photos';
-import Photo from '../components/Photo';
+import { typeImage, photoSrc, photoSrcSet } from '../utils/photos';
 
 // Página para las direcciones que no existen (ruta "*" en App.tsx)
 function NotFound() {
@@ -22,7 +21,7 @@ function NotFound() {
           ¿Buscabas una en concreto? Llámanos al <a href={PHONE_HREF}>{PHONE}</a>.
         </p>
       </div>
-      <Photo className="not-found-photo" src={typeImage('Casa')} fallback={typeImage('Casa')} pixels={900} alt="" width={900} height={1100} sizes="(max-width: 860px) 100vw, 40vw" />
+      <img src={photoSrc(typeImage('Casa'), 900)} srcSet={photoSrcSet(typeImage('Casa'))} className="not-found-photo" alt="" width={900} height={1100} sizes="(max-width: 860px) 100vw, 40vw" />
     </main>
   );
 }

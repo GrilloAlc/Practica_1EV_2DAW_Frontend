@@ -2,8 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './HeroCarousel.css';
 import { formatPrice } from '../utils/labels';
-import { coverPhoto, typeImage } from '../utils/photos';
-import Photo from './Photo';
+import { coverPhoto, photoSrc, photoSrcSet } from '../utils/photos';
 import type { Property } from '../types';
 
 const AUTOPLAY_MS = 6000;
@@ -58,17 +57,7 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
             tabIndex={i === active ? 0 : -1}
             aria-label={`${p.title}, ${p.address.city}, ${formatPrice(p)}`}
           >
-            <Photo
-              src={coverPhoto(p)}
-              fallback={typeImage(p.type)}
-              pixels={1600}
-              alt=""
-              width={1600}
-              height={1000}
-              sizes="100vw"
-              loading={i === 0 ? 'eager' : 'lazy'}
-              fetchPriority={i === 0 ? 'high' : 'auto'}
-            />
+            <img src={photoSrc(coverPhoto(p), 1600)} srcSet={photoSrcSet(coverPhoto(p))} alt="" width={1600} height={1000} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} />
           </Link>
         ))}
       </div>

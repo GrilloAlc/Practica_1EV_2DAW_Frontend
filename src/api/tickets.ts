@@ -5,6 +5,18 @@ import type { StatsRange } from './stats';
 
 // La prioridad siempre como número (1, 2 o 3), aunque llegue como texto ("2")
 // o con el formato antiguo ("BAJA", "MEDIA", "ALTA") de tickets creados antes del cambio
+// GET /api/tickets/options → { categories, priorities, statuses }: las listas válidas, tal y como las define el backend.
+// Las usan Nueva consulta, la lista de tickets y la ficha del ticket
+export interface TicketOptions {
+  categories: string[];
+  priorities: number[];
+  statuses: string[];
+}
+
+export async function getTicketOptions(): Promise<TicketOptions> {
+  return api.get('/tickets/options');
+}
+
 const OLD_PRIORITIES: Record<string, number> = { BAJA: 1, MEDIA: 2, ALTA: 3 };
 
 export function toPriority(value: unknown): number {

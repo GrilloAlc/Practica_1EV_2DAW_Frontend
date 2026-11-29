@@ -1,0 +1,165 @@
+/* ---------- Menú superior ---------- */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--linea);
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: saturate(1.2) blur(8px);
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  height: 76px;
+  padding: 0 var(--margen);
+}
+
+.navbar-logo {
+  text-decoration: none;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 32px;
+}
+
+.navbar-links a,
+.navbar-secondary {
+  position: relative;
+  padding: 26px 0;
+  font-size: 15px;
+  color: var(--pizarra);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar-links a:hover,
+.navbar-secondary:hover {
+  color: var(--acento);
+}
+
+.navbar-links a.active,
+.navbar-secondary.active {
+  color: var(--tinta);
+}
+
+/* La sección en la que estás: raya color vino bajo el enlace */
+.navbar-links a.active::after,
+.navbar-secondary.active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--acento);
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-left: auto;
+}
+
+.navbar-access {
+  min-height: 40px;
+  padding: 8px 24px;
+}
+
+.navbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.navbar-profile:hover .navbar-name {
+  color: var(--acento);
+}
+
+.navbar-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--acento-suave);
+  color: var(--acento);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.navbar-logout {
+  color: var(--pizarra);
+  font-weight: 450;
+}
+
+@media (max-width: 960px) {
+  .navbar-inner {
+    flex-wrap: wrap;
+    gap: 0 18px;
+    height: auto;
+    padding-top: 14px;
+  }
+  .navbar-logo {
+    margin-right: auto;
+  }
+  .navbar-user {
+    gap: 14px;
+  }
+  .navbar-secondary {
+    padding: 10px 0;
+  }
+  .navbar-links {
+    order: 3;
+    flex-basis: 100%;
+    gap: 24px;
+    margin-top: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .navbar-links a {
+    padding: 12px 0;
+  }
+  .navbar-name {
+    display: none;
+  }
+}
+
+/* Teléfono: logo y zona del usuario en una sola fila, y el menú debajo (dos filas en vez de tres).
+   "Salir" pasa a la página del perfil (se llega tocando el círculo con la inicial) */
+@media (max-width: 600px) {
+  .navbar-inner {
+    gap: 0 12px;
+    padding-top: 8px;
+  }
+  .navbar-logo .logo {
+    font-size: 24px;
+  }
+  .navbar-user {
+    gap: 14px;
+  }
+  .navbar-secondary {
+    padding: 12px 0;
+    font-size: 14px;
+  }
+  .navbar-logout {
+    display: none;
+  }
+  .navbar-access {
+    min-height: 44px;
+    padding: 8px 20px;
+  }
+  .navbar-links {
+    gap: 22px;
+    margin-top: 0;
+  }
+}

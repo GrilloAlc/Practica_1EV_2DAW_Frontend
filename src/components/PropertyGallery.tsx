@@ -1,16 +1,11 @@
-import { useEffect, useRef, useState, ViewTransition } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import './PropertyGallery.css';
-import Photo from './Photo';
-import { photoSrc } from '../utils/photos';
+import { photoSrc, photoSrcSet } from '../utils/photos';
 
 interface GalleryProps {
   photos: string[];
   title: string;
-  // Foto que se pone si una no carga
-  fallback: string;
-  // Nombre de la transición de la foto de portada (la misma que en el anuncio, para que "vuele" hasta aquí)
-  transitionName: string;
   badge?: string;
 }
 
@@ -19,7 +14,7 @@ const MOSAIC = 5;
 
 // Galería de la ficha: en el ordenador, un mosaico con la portada grande; en el móvil, un carrusel que se
 // pasa con el dedo. Cualquier foto abre el visor a pantalla completa.
-function PropertyGallery({ photos, title, fallback, transitionName, badge }: GalleryProps) {
+function PropertyGallery({ photos, title, badge }: GalleryProps) {
   const [open, setOpen] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
   const total = photos.length;
@@ -43,11 +38,9 @@ function PropertyGallery({ photos, title, fallback, transitionName, badge }: Gal
             aria-label={total > 1 ? `Ver la foto ${i + 1} de ${total} a pantalla completa` : 'Ver la foto a pantalla completa'}
           >
             {i === 0 ? (
-              <ViewTransition name={transitionName} share="morph" default="none">
-                <Photo src={src} fallback={fallback} alt={title} width={1200} height={800} fetchPriority="high" sizes="(max-width: 900px) 100vw, 60vw" />
-              </ViewTransition>
+                <img src={photoSrc(src)} srcSet={photoSrcSet(src)} alt={title} width={1200} height={800} fetchPriority="high" sizes="(max-width: 900px) 100vw, 60vw" />
             ) : (
-              <Photo src={src} fallback={fallback} pixels={800} alt="" width={800} height={600} loading="lazy" sizes="(max-width: 900px) 100vw, 22vw" />
+              <img src={photoSrc(src, 800)} srcSet={photoSrcSet(src)} alt="" width={800} height={600} loading="lazy" sizes="(max-width: 900px) 100vw, 22vw" />
             )}
           </button>
         ))}
@@ -65,14 +58,14 @@ function PropertyGallery({ photos, title, fallback, transitionName, badge }: Gal
         </>
       )}
 
-      {open !== null && <Lightbox photos={photos} start={open} title={title} fallback={fallback} onClose={() => setOpen(null)} />}
+      {open !== null && <Lightbox photos={photos} start={open} title={title} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
 // Visor a pantalla completa: flechas del teclado, deslizar con el dedo, miniaturas y Esc para cerrar.
 // Es un <dialog>: el foco se queda dentro mientras está abierto y vuelve a la foto al cerrarlo
-function Lightbox({ photos, start, title, fallback, onClose }: { photos: string[]; start: number; title: string; fallback: string; onClose: () => void }) {
+function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: number; title: string; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
@@ -158,14 +151,7 @@ function Lightbox({ photos, start, title, fallback, onClose }: { photos: string[
           touchX.current = null;
         }}
       >
-        <Photo
-          key={photos[index]}
-          src={photos[index]}
-          fallback={fallback}
-          pixels={1600}
-          sizes="100vw"
-          alt={total > 1 ? `${title}, foto ${index + 1} de ${total}` : title}
-        />
+        <img src={photoSrc(photos[index], 1600)} srcSet={photoSrcSet(photos[index])} key={photos[index]} sizes="100vw" alt={total > 1 ? `${title}, foto ${index + 1} de ${total}` : title} />
         {total > 1 && (
           <>
             <button type="button" className="lightbox-nav lightbox-prev" onClick={() => go(-1)} aria-label="Foto anterior">
@@ -189,7 +175,7 @@ function Lightbox({ photos, start, title, fallback, onClose }: { photos: string[
               aria-current={i === index}
               onClick={() => setIndex(i)}
             >
-              <Photo src={src} fallback={fallback} pixels={240} alt="" loading="lazy" sizes="96px" />
+              <img src={photoSrc(src, 240)} srcSet={photoSrcSet(src)} alt="" loading="lazy" sizes="96px" />
             </button>
           ))}
         </div>

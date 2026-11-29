@@ -751,47 +751,6 @@ p.field-message {
   }
 }
 
-/* ---------- Transiciones entre páginas ----------
-   La foto de un anuncio "vuela" hasta la ficha (ViewTransition name="foto-<id>").
-   El resto de la página cambia con un fundido corto. */
-
-::view-transition-group(.morph) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-::view-transition-old(.morph),
-::view-transition-new(.morph) {
-  height: 100%;
-  object-fit: cover;
-  overflow: clip;
-}
-
-::view-transition-old(root) {
-  animation: 160ms ease-in both vt-fade-out;
-}
-
-::view-transition-new(root) {
-  animation: 240ms ease-out 80ms both vt-fade-in;
-}
-
-@keyframes vt-fade-out {
-  to { opacity: 0; }
-}
-
-@keyframes vt-fade-in {
-  from { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

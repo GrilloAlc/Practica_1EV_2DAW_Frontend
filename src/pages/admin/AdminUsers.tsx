@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode, SyntheticEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { changeRole, createUser, getUser, getUsersPage, passwordProblem, setUserActive, setUserPassword, updateUser } from '../../api/users';
 import { getErrorMessage } from '../../api/client';
 import { useAuth } from '../../context/useAuth';
 import { ROLES, formatNumber, roleLabels } from '../../utils/labels';
 import { TableSkeleton } from '../../components/Skeleton';
-import { useConfirm } from '../../hooks/useConfirm';
-import FormDialog from '../../components/FormDialog';
+import ConfirmDialog from '../../components/ConfirmDialog';
+import type { Question } from '../../components/ConfirmDialog';
+import '../../components/ConfirmDialog.css';
 import type { Page, User } from '../../types';
 
 const PER_PAGE = 20;
@@ -27,7 +29,8 @@ function AdminUsers() {
   const [search, setSearch] = useState(searchParams.get('correo') || searchParams.get('nombre') || '');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [reload, setReload] = useState(0);
-  const [confirm, confirmDialog] = useConfirm();
+  // Pregunta de la ventana "¿Seguro que…?" (null: no hay ventana abierta)
+  const [question, setQuestion] = useState<Question | null>(null);
 
   const key = searchParams.toString() + '|' + reload;
   const role = searchParams.get('rol') || '';
@@ -76,13 +79,16 @@ function AdminUsers() {
   }
 
   // PUT /users/:id/role, con confirmación: un rol nuevo cambia lo que esa persona puede ver y hacer
-  async function updateRole(u: User, newRole: string) {
-    const ok = await confirm({
+  function updateRole(u: User, newRole: string) {
+    setQuestion({
       title: `¿Cambiar el rol de ${u.name}?`,
-      message: <p>Pasará de {roleLabels[u.role]} a {roleLabels[newRole]}. Lo notará la próxima vez que entre.</p>,
+      message: `Pasará de ${roleLabels[u.role]} a ${roleLabels[newRole]}. Lo notará la próxima vez que entre.`,
       confirmLabel: 'Cambiar el rol',
+      onConfirm: () => saveRole(u, newRole),
     });
-    if (!ok) return;
+  }
+
+  async function saveRole(u: User, newRole: string) {
     setBusy(u._id);
     try {
       await changeRole(u._id, newRole);
@@ -95,16 +101,21 @@ function AdminUsers() {
   }
 
   // PUT /users/:id/activate o /deactivate. Desactivar pide confirmación
-  async function toggleActive(u: User) {
-    if (u.isActive) {
-      const ok = await confirm({
-        title: `¿Desactivar a ${u.name}?`,
-        message: <p>No podrá entrar con su cuenta hasta que la vuelvas a activar. Sus consultas no se borran.</p>,
-        confirmLabel: 'Desactivar',
-        danger: true,
-      });
-      if (!ok) return;
+  function toggleActive(u: User) {
+    if (!u.isActive) {
+      saveActive(u);
+      return;
     }
+    setQuestion({
+      title: `¿Desactivar a ${u.name}?`,
+      message: 'No podrá entrar con su cuenta hasta que la vuelvas a activar. Sus consultas no se borran.',
+      confirmLabel: 'Desactivar',
+      danger: true,
+      onConfirm: () => saveActive(u),
+    });
+  }
+
+  async function saveActive(u: User) {
     setBusy(u._id);
     try {
       await setUserActive(u._id, !u.isActive);
@@ -147,7 +158,7 @@ function AdminUsers() {
 
       {error && <p className="field-error" role="alert">{error}</p>}
       {notice && <p className="notice" role="status">{notice}</p>}
-      {confirmDialog}
+      {question && <ConfirmDialog question={question} onClose={() => setQuestion(null)} />}
 
       {dialog?.kind === 'create' && (
         <CreateUserDialog
@@ -442,6 +453,65 @@ function PasswordFields({ password, repeat, onPassword, onRepeat }: { password: 
         <input type="password" required minLength={8} autoComplete="new-password" value={repeat} onChange={(e) => onRepeat(e.target.value)} />
       </label>
     </>
+  );
+}
+
+interface FormDialogProps {
+  title: string;
+  // Texto bajo el título (opcional)
+  intro?: ReactNode;
+  submitLabel: string;
+  busy?: boolean;
+  error?: string;
+  onSubmit: () => void;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+// Ventana con un formulario corto de esta página (nuevo usuario, cambiar rol, nueva contraseña).
+// Es un <dialog> del navegador: showModal() lo abre encima de todo y Esc lo cierra.
+// Se pinta solo mientras está abierta: {open && <FormDialog … />}
+function FormDialog({ title, intro, submitLabel, busy, error, onSubmit, onClose, children }: FormDialogProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    const previous = document.activeElement as HTMLElement | null;
+    if (dialog && !dialog.open) dialog.showModal();
+    // El foco va al primer campo del formulario
+    dialog?.querySelector<HTMLElement>('input, select, textarea')?.focus();
+    return () => {
+      if (dialog?.open) dialog.close();
+      previous?.focus?.();
+    };
+  }, []);
+
+  function handleSubmit(e: SyntheticEvent) {
+    e.preventDefault();
+    if (!busy) onSubmit();
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      className="confirm form-dialog"
+      aria-labelledby="form-dialog-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) onClose();
+      }}
+    >
+      <form onSubmit={handleSubmit} noValidate>
+        <h2 id="form-dialog-title">{title}</h2>
+        {intro && <div className="confirm-message">{intro}</div>}
+        <div className="form-dialog-fields">{children}</div>
+        {error && <p className="field-error" role="alert">{error}</p>}
+        <div className="confirm-actions">
+          <button type="submit" className="btn" disabled={busy}>{busy ? 'Guardando…' : submitLabel}</button>
+          <button type="button" className="btn btn-outline" disabled={busy} onClick={onClose}>Cancelar</button>
+        </div>
+      </form>
+    </dialog>
   );
 }
 

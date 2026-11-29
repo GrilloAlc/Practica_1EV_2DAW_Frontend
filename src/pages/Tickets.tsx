@@ -1,13 +1,12 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import './Tickets.css';
-import { getTicketsPage } from '../api/tickets';
-import { useTicketOptions } from '../hooks/useTicketOptions';
-import type { TicketFilters } from '../api/tickets';
+import { getTicketOptions, getTicketsPage } from '../api/tickets';
+import type { TicketFilters, TicketOptions } from '../api/tickets';
 import { getAllUsers, searchUsers } from '../api/users';
 import { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/useAuth';
-import { categoryLabels, formatDate, formatNumber, priorityClass, priorityLabels, statusLabel } from '../utils/labels';
+import { TICKET_CATEGORIES, TICKET_PRIORITIES, TICKET_STATUSES, categoryLabels, formatDate, formatNumber, priorityClass, priorityLabels, statusLabel } from '../utils/labels';
 import type { Page, Ticket, User } from '../types';
 import { TableSkeleton } from '../components/Skeleton';
 
@@ -42,7 +41,14 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
   const page = Math.max(1, Math.floor(Number(searchParams.get('pagina'))) || 1);
   const key = [status, priority, category, customerName, agentName, reopenOnly, sort, page].join('|');
 
-  const options = useTicketOptions();
+  // Estados, prioridades y categorías: los da el backend (getTicketOptions).
+  // Mientras llegan, o si falla, se usan las listas de utils/labels.ts
+  const [options, setOptions] = useState<TicketOptions>({ categories: TICKET_CATEGORIES, priorities: TICKET_PRIORITIES, statuses: TICKET_STATUSES });
+  useEffect(() => {
+    getTicketOptions()
+      .then(setOptions)
+      .catch(() => {});
+  }, []);
   const [result, setResult] = useState<{ key: string; page: Page<Ticket> } | null>(null);
   const [error, setError] = useState<{ key: string; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -50,7 +56,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
   // Cliente: se escribe y se sugieren nombres con GET /users/search (el backend filtra por el nombre exacto)
   const [customerText, setCustomerText] = useState(customerName);
   const [suggestions, setSuggestions] = useState<string[]>([]);
-  const customersId = useId();
   const [showMore, setShowMore] = useState(false);
 
   // Se vuelve a pedir la lista cada vez que cambia un filtro o la página
@@ -255,7 +260,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                       <input
                         type="search"
                         placeholder="Nombre del cliente…"
-                        list={customersId}
+                        list="clientes-filtro"
                         autoComplete="off"
                         value={customerText}
                         onChange={(e) => {
@@ -267,7 +272,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                         }}
                       />
                     </label>
-                    <datalist id={customersId}>
+                    <datalist id="clientes-filtro">
                       {suggestions.map((name) => <option key={name} value={name} />)}
                     </datalist>
                   </form>
