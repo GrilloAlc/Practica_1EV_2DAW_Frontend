@@ -16,7 +16,7 @@
   flex-direction: column;
   margin: 0;
   /* Crece con el ancho, pero también se limita con el alto para que quepa la foto debajo */
-  font-size: clamp(52px, min(9vw, 13vh), 148px);
+  font-size: clamp(52px, min(9vw, 10.5vh), 148px);
   /* Las dos líneas al ras; con 0,98 la "g" de "Elegir" no toca la línea de abajo */
   line-height: 0.98;
   letter-spacing: -0.022em;
@@ -42,18 +42,17 @@
   }
   .home-first .home-hero {
     flex: none;
-    padding-top: clamp(20px, 3.5vh, 64px);
-    padding-bottom: clamp(20px, 3.5vh, 56px);
+    padding-top: clamp(16px, 3vh, 48px);
+    padding-bottom: clamp(12px, 2vh, 28px);
   }
   .home-first .home-hero-lead {
-    margin-top: clamp(16px, 2.5vh, 40px);
+    margin-top: clamp(14px, 2vh, 28px);
   }
   .home-first .hero-carousel {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-    padding-bottom: 20px;
   }
   .home-first .hero-carousel-slides,
   .home-first .home-cover-skeleton {

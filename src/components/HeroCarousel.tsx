@@ -21,7 +21,6 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
 
   // "% total" por si la lista cambia de tamaño y el índice se queda fuera
   const active = index % total;
-  const current = properties[active];
 
   function showSlide(next: number) {
     setIndex((next + total) % total);
@@ -62,20 +61,10 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
         ))}
       </div>
 
-      <div className="hero-carousel-bar">
-        <div className="hero-carousel-caption" aria-live={paused ? 'polite' : 'off'}>
-          <Link to={`/propiedades/${current._id}`} state={{ property: current }} className="hero-carousel-title">
-            {current.title}
-          </Link>
-          <span className="hero-carousel-place">{current.address.city}</span>
-          <span className="hero-carousel-price">{formatPrice(current)}</span>
-        </div>
-
-        {total > 1 && (
+      {/* Solo la foto: el nombre y el precio de cada casa los lee el lector de pantalla en su enlace.
+          Encima, abajo a la derecha, los botones para pasar de casa y pausar */}
+      {total > 1 && (
           <div className="hero-carousel-controls">
-            <span className="hero-carousel-count">
-              {active + 1} / {total}
-            </span>
             <button type="button" onClick={() => showSlide(active - 1)} aria-label="Casa anterior">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
@@ -90,8 +79,7 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
               )}
             </button>
           </div>
-        )}
-      </div>
+      )}
 
       {total > 1 && (
         <div className="hero-carousel-progress" aria-hidden="true">

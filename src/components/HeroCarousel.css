@@ -78,61 +78,10 @@
   to { transform: scaleX(1); }
 }
 
-/* Pie de foto y controles */
-.hero-carousel-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 32px;
-  padding: 18px var(--margen) 0;
-}
-
-.hero-carousel-caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 24px;
-  min-width: 0;
-}
-
-.hero-carousel-title {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 600;
-  font-variation-settings: var(--opsz);
-  color: var(--tinta);
-  text-decoration: none;
-}
-
-.hero-carousel-title:hover {
-  color: var(--acento);
-}
-
-.hero-carousel-place {
-  font-size: 15px;
-  color: var(--pizarra);
-}
-
-.hero-carousel-price {
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-weight: 600;
-  font-variation-settings: var(--opsz);
-  color: var(--acento);
-}
-
 .hero-carousel-controls {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.hero-carousel-count {
-  margin-right: 8px;
-  font-size: 14px;
-  color: var(--pizarra);
-  font-variant-numeric: tabular-nums;
 }
 
 .hero-carousel-controls button {
@@ -175,9 +124,6 @@
   .hero-carousel-slides {
     height: 60vh;
   }
-  .hero-carousel-title {
-    font-size: 21px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -191,4 +137,50 @@
   .hero-carousel-progress span.is-active::after {
     animation: none;
   }
+}
+
+/* ---------- Solo la foto ----------
+   Arriba, un degradado de blanco que une la portada con la foto; abajo, una sombra suave
+   para que se lean la barra de progreso y los botones */
+.hero-carousel-slides::before,
+.hero-carousel-slides::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-carousel-slides::before {
+  top: 0;
+  height: clamp(80px, 16%, 180px);
+  background: linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0.85) 30%, rgba(255, 255, 255, 0) 100%);
+}
+
+.hero-carousel-slides::after {
+  bottom: 0;
+  height: clamp(90px, 18%, 200px);
+  background: linear-gradient(to top, rgba(38, 36, 31, 0.45) 0%, rgba(38, 36, 31, 0) 100%);
+}
+
+/* La barra de progreso, abajo a la izquierda */
+.hero-carousel-progress {
+  top: auto;
+  right: calc(var(--margen) + 170px);
+  bottom: 34px;
+  z-index: 2;
+}
+
+/* Los botones, abajo a la derecha, sobre la foto */
+.hero-carousel-controls {
+  position: absolute;
+  right: var(--margen);
+  bottom: 22px;
+  z-index: 2;
+}
+
+.hero-carousel-controls button {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.92);
 }
