@@ -12,24 +12,6 @@ import { TableSkeleton } from '../../components/Skeleton';
 // Con menos casos que estos, un porcentaje engaña ("83 %" de 6 tickets): solo se enseña la cifra
 const MIN_FOR_PERCENT = 20;
 
-// "2026-11-05" de una fecha, en hora local
-function toDay(date: Date) {
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${m}-${d}`;
-}
-
-// Descarga un CSV (con ; como separador, el que abre bien Excel en español)
-function downloadCsv(fileName: string, rows: (string | number)[][]) {
-  const text = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
-  const url = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 function AdminDashboard() {
   // Fechas y agente en la URL (?desde=2026-11-01&hasta=2026-11-30&agente=<id>): así se puede volver o compartir
   const [searchParams, setSearchParams] = useSearchParams();
@@ -96,27 +78,6 @@ function AdminDashboard() {
       current = false;
     };
   }, [from, to, agentId]);
-
-  // Atajos de fechas: los últimos días hasta hoy, o desde el 1 de enero
-  function showLastDays(days: number) {
-    const start = new Date();
-    start.setDate(start.getDate() - (days - 1));
-    updateFilters({ desde: toDay(start), hasta: toDay(new Date()) });
-  }
-
-  function showThisYear() {
-    updateFilters({ desde: `${new Date().getFullYear()}-01-01`, hasta: toDay(new Date()) });
-  }
-
-  // Las cifras del resumen en un CSV, para abrirlas en Excel o Power BI
-  function downloadSummary() {
-    const rows: (string | number)[][] = [['Bloque', 'Dato', 'Valor']];
-    for (const b of statusBars) rows.push(['Tickets por estado', b.label, b.value]);
-    for (const b of agentBars) rows.push(['Tickets por agente', b.label, b.value]);
-    for (const b of propertyBars) rows.push(['Casas', b.label, b.value]);
-    for (const b of userBars) rows.push(['Usuarios', b.label, b.value]);
-    downloadCsv(`resumen-catahome-${toDay(new Date())}.csv`, rows);
-  }
 
   function updateFilters(values: Record<string, string>) {
     const params = new URLSearchParams(searchParams);
@@ -204,13 +165,7 @@ function AdminDashboard() {
               {agentList.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
             </select>
           </label>
-          <div className="admin-shortcuts" role="group" aria-label="Periodos rápidos">
-            <button type="button" onClick={() => showLastDays(7)}>7 días</button>
-            <button type="button" onClick={() => showLastDays(30)}>30 días</button>
-            <button type="button" onClick={showThisYear}>Este año</button>
-          </div>
           {filtered && <button type="button" className="link-button" onClick={() => setSearchParams({}, { replace: true })}>Quitar filtros</button>}
-          <button type="button" className="btn btn-outline admin-download" onClick={downloadSummary} disabled={!stats}>Descargar CSV</button>
         </form>
       </header>
       {rangeError && <p className="field-error" role="alert">{rangeError}</p>}

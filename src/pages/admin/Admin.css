@@ -920,32 +920,3 @@
   background: currentColor;
   opacity: 0.85;
 }
-
-/* ---------- Atajos de fechas y descarga ---------- */
-
-.admin-shortcuts {
-  display: flex;
-  gap: 4px;
-}
-
-.admin-shortcuts button {
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--linea-fuerte);
-  border-radius: var(--radio-sm);
-  background: var(--fondo);
-  font: inherit;
-  font-size: 14px;
-  color: var(--tinta);
-  cursor: pointer;
-}
-
-.admin-shortcuts button:hover {
-  border-color: var(--acento);
-  color: var(--acento);
-}
-
-.admin-download {
-  height: 40px;
-  padding: 0 16px;
-}
