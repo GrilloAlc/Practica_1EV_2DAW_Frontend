@@ -13,8 +13,8 @@
 // No sube dos veces la misma casa: si ya hay una activa en la misma calle, número y ciudad, la salta.
 // Así, si se corta a medias, se puede volver a lanzar y sigue por donde iba.
 //
-// Fotos: el backend solo guarda un texto por casa (image). Ese texto lleva las direcciones de todas las fotos
-// separadas por espacios (la primera es la portada) y el frontend las separa para la galería de la ficha.
+// Fotos: en casas.json y en fotos-nuevas.json cada casa lleva sus fotos en un texto (image), separadas por espacios
+// y con la portada primero. Al backend se manda image con la portada e images con la lista de todas.
 
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
@@ -51,6 +51,12 @@ function check(casa, i) {
   const fotos = (casa.image || '').split(/\s+/).filter(Boolean);
   if (fotos.some((f) => !f.startsWith('/') && !/^https:\/\//.test(f))) errors.push('alguna foto no es una dirección válida');
   return errors.map((e) => `  Casa ${i + 1} (${casa.title || 'sin título'}): ${e}`);
+}
+
+// "url1 url2 url3" → { image: 'url1', images: ['url1', 'url2', 'url3'] }
+function photoFields(text) {
+  const images = (text || '').split(/\s+/).filter(Boolean);
+  return { image: images[0] || '', images };
 }
 
 const key = (a) => `${a.street}|${a.number || ''}|${a.city}`.toLowerCase();
@@ -157,6 +163,11 @@ async function updatePhotos(existing) {
     console.error('No se encuentra scripts/fotos-nuevas.json.');
     return 1;
   }
+  // El backend tiene que guardar la lista de fotos (campo images); si no, cada casa se quedaría con una sola foto
+  if (existing.length && !Array.isArray(existing[0].images)) {
+    console.error('El backend publicado todavía no tiene el campo images. No se ha cambiado nada.');
+    return 1;
+  }
   const byId = new Map(existing.map((p) => [p._id, p]));
   const toFix = changes.map((c) => ({ c, p: byId.get(c._id) })).filter((x) => x.p);
   const missing = changes.length - toFix.length;
@@ -212,8 +223,7 @@ async function updatePhotos(existing) {
         address: p.address,
         price: p.price,
         area: p.area,
-        image: c.image,
-        images: c.image.split(/\s+/).filter(Boolean),
+        ...photoFields(c.image),
       };
       try {
         await withRetries(() => request('PUT', '/properties/' + p._id, { token: session.token, body }));
@@ -318,7 +328,7 @@ async function main() {
     while (next < toUpload.length) {
       const casa = toUpload[next++];
       try {
-        await withRetries(() => request('POST', '/properties', { token, body: casa }));
+        await withRetries(() => request('POST', '/properties', { token, body: { ...casa, ...photoFields(casa.image) } }));
         ok++;
       } catch (err) {
         failed.push(`${casa.title}: ${err.message}`);

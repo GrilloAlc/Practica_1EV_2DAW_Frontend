@@ -206,9 +206,8 @@ function PropertyForm({ id }: { id?: string }) {
       status: form.status,
       price,
       ...(area !== undefined ? { area } : {}),
-      // El backend guarda un solo texto: las fotos van separadas por espacios (la primera, la portada).
-      // images es por si algún día el backend guarda la lista
-      image: photos.join(' '),
+      // image: la portada; images: todas las fotos, la portada primero
+      image: photos[0] || '',
       images: photos,
       address: {
         street: address.street,
@@ -245,7 +244,7 @@ function PropertyForm({ id }: { id?: string }) {
     status: form.status,
     price: Math.max(Number(form.price) || 0, 0),
     area: Number(form.area) || undefined,
-    image: photos.filter(isValidPhoto).join(' '),
+    image: photos.find(isValidPhoto) || '',
     isActive: true,
     address: address
       ? { street: address.street, number: address.number, city: address.city, province: address.province, postalCode: address.postalCode }
@@ -404,7 +403,7 @@ function PropertyForm({ id }: { id?: string }) {
         <aside className="admin-preview" aria-label="Vista previa del anuncio">
           <p className="admin-preview-label">Vista previa del anuncio</p>
           <div className="admin-preview-photo">
-            <img src={photoSrc(preview.image?.split(' ')[0] || typeImage(preview.type), 800)} srcSet={photoSrcSet(preview.image?.split(' ')[0] || typeImage(preview.type))} alt="" sizes="360px" />
+            <img src={photoSrc(preview.image || typeImage(preview.type), 800)} srcSet={photoSrcSet(preview.image || typeImage(preview.type))} alt="" sizes="360px" />
             <span className="admin-preview-badge">{operationLabel(preview.status)}</span>
           </div>
           <p className="admin-preview-price">{preview.price ? formatPrice(preview) : rent ? 'Precio al mes' : 'Precio'}</p>
