@@ -23,7 +23,7 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
   const active = index % total;
   const current = properties[active];
 
-  function go(next: number) {
+  function showSlide(next: number) {
     setIndex((next + total) % total);
   }
 
@@ -42,7 +42,7 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
       onTouchEnd={(e) => {
         if (touchStart.current === null) return;
         const dx = e.changedTouches[0].clientX - touchStart.current;
-        if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 40) showSlide(active + (dx < 0 ? 1 : -1));
         touchStart.current = null;
       }}
     >
@@ -76,10 +76,10 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
             <span className="hero-carousel-count">
               {active + 1} / {total}
             </span>
-            <button type="button" onClick={() => go(active - 1)} aria-label="Casa anterior">
+            <button type="button" onClick={() => showSlide(active - 1)} aria-label="Casa anterior">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
-            <button type="button" onClick={() => go(active + 1)} aria-label="Casa siguiente">
+            <button type="button" onClick={() => showSlide(active + 1)} aria-label="Casa siguiente">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </button>
             <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Reanudar el carrusel' : 'Pausar el carrusel'}>
@@ -100,7 +100,7 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
               key={p._id}
               className={i === active ? 'is-active' : i < active ? 'is-done' : ''}
               style={{ animationDuration: `${AUTOPLAY_MS}ms`, animationPlayState: paused || hovered ? 'paused' : 'running' }}
-              onAnimationEnd={i === active ? () => go(active + 1) : undefined}
+              onAnimationEnd={i === active ? () => showSlide(active + 1) : undefined}
             />
           ))}
         </div>

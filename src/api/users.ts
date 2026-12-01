@@ -1,7 +1,7 @@
 import { api, ApiError, getErrorStatus } from './client';
 import type { Page, User } from '../types';
 
-export interface UserFilters {
+interface UserFilters {
   role?: string;
   isActive?: boolean;
   // Busca por parte del nombre o del correo, sin importar mayúsculas
@@ -19,7 +19,7 @@ function escapeRegex(text: string) {
 }
 
 // El backend responde 500 sin decir el motivo cuando el correo o el nombre ya están en otra cuenta
-function duplicateError(err: unknown, action: string) {
+function duplicateNameOrEmailError(err: unknown, action: string) {
   if (getErrorStatus(err) === 500) {
     return new ApiError(`No se ha podido ${action}. Puede que ese correo o ese nombre ya los use otra cuenta.`, 500);
   }
@@ -46,7 +46,7 @@ export async function searchUsers(role: string, text: string, limit = 5): Promis
   return api.get('/users/search', { role, q: escapeRegex(text.trim()), limit });
 }
 
-export interface NewUser {
+interface NewUser {
   name: string;
   email: string;
   password: string;
@@ -60,7 +60,7 @@ export async function createUser(data: NewUser): Promise<void> {
   try {
     await api.post('/users', { ...data, isActive: true });
   } catch (err) {
-    throw duplicateError(err, 'crear la cuenta');
+    throw duplicateNameOrEmailError(err, 'crear la cuenta');
   }
 }
 
@@ -69,7 +69,7 @@ export async function updateUser(id: string, data: { name: string; phone: string
   try {
     return await api.put('/users/' + id, data);
   } catch (err) {
-    throw duplicateError(err, 'guardar los cambios');
+    throw duplicateNameOrEmailError(err, 'guardar los cambios');
   }
 }
 

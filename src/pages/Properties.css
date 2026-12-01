@@ -172,13 +172,6 @@
   cursor: not-allowed;
 }
 
-.pagination .pagination-active,
-.pagination .pagination-active:hover:not(:disabled) {
-  border-color: var(--acento);
-  background: var(--acento);
-  color: #fff;
-}
-
 .pagination-current {
   display: inline-flex;
   align-items: center;

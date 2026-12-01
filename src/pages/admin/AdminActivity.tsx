@@ -35,7 +35,7 @@ function AdminActivity() {
     };
   }, [page, attempt]);
 
-  function goTo(n: number) {
+  function goToPage(n: number) {
     setSearchParams(n > 1 ? { pagina: String(n) } : {}, { replace: true });
   }
 
@@ -98,9 +98,9 @@ function AdminActivity() {
         <p>{formatNumber(total)} {total === 1 ? 'cambio' : 'cambios'}</p>
         {totalPages > 1 && (
           <div className="pager">
-            <button className="btn btn-outline" disabled={page <= 1} onClick={() => goTo(page - 1)}>Anterior</button>
+            <button className="btn btn-outline" disabled={page <= 1} onClick={() => goToPage(page - 1)}>Anterior</button>
             <span>Página {page} de {totalPages}</span>
-            <button className="btn btn-outline" disabled={page >= totalPages} onClick={() => goTo(page + 1)}>Siguiente</button>
+            <button className="btn btn-outline" disabled={page >= totalPages} onClick={() => goToPage(page + 1)}>Siguiente</button>
           </div>
         )}
       </div>

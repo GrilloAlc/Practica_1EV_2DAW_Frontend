@@ -29,11 +29,6 @@
   font-size: 16px;
 }
 
-.admin-section-title {
-  margin: 0;
-  font-size: clamp(24px, 2.4vw, 30px);
-}
-
 /* ---------- Resumen ---------- */
 
 /* Cabecera: título a la izquierda, filtros de fecha y agente a la derecha */
@@ -293,14 +288,6 @@
   }
 }
 
-.admin-block {
-  margin-bottom: 64px;
-}
-
-.admin-block-title {
-  margin-bottom: 20px;
-}
-
 /* Últimos mensajes */
 .admin-activity {
   margin: 0;
@@ -430,17 +417,6 @@
 
 .admin-photos-actions .link-button {
   font-size: 13px;
-}
-
-.admin-main .page-header:has(.admin-section-title) {
-  margin-bottom: 20px;
-}
-
-/* En fila (pantalla ancha) título y botón centrados entre sí; en columna (móvil) alineados a la izquierda */
-@media (min-width: 701px) {
-  .admin-main .page-header:has(.admin-section-title) {
-    align-items: center;
-  }
 }
 
 /* ---------- Tablas ---------- */
@@ -608,33 +584,12 @@
   }
 }
 
-@media (max-width: 1100px) {
-  .admin-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .stat-card:nth-child(3) {
-    padding-left: 0;
-    border-left: none;
-  }
-  .stat-card:nth-child(n + 3) {
-    border-top: 1px solid var(--linea);
-  }
-}
-
 @media (max-width: 860px) {
   .admin-layout {
     flex-direction: column;
   }
   .admin-main .page {
     padding: 28px 16px 64px;
-  }
-  .admin-figures {
-    margin-top: -40px;
-  }
-  .admin-figures div {
-    flex: 1 1 45%;
-    padding: 0;
-    border-left: none;
   }
 }
 

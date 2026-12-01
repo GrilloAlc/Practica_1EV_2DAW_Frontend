@@ -62,7 +62,7 @@ function AdminUsers() {
     };
   }, [searchParams, reload]);
 
-  function changeUrl(values: Record<string, string>) {
+  function updateFilters(values: Record<string, string>) {
     const params = new URLSearchParams(searchParams);
     for (const k in values) {
       if (values[k]) params.set(k, values[k]);
@@ -72,10 +72,10 @@ function AdminUsers() {
   }
 
   // Con @ se busca por correo; si no, por nombre
-  function applySearch(text: string) {
+  function searchUsersByText(text: string) {
     const value = text.trim();
     const byEmail = value.includes('@');
-    changeUrl({ nombre: byEmail ? '' : value, correo: byEmail ? value : '', pagina: '' });
+    updateFilters({ nombre: byEmail ? '' : value, correo: byEmail ? value : '', pagina: '' });
   }
 
   // PUT /users/:id/role, con confirmación: un rol nuevo cambia lo que esa persona puede ver y hacer
@@ -195,9 +195,9 @@ function AdminUsers() {
       <div className="table-box">
         <div className="table-tools">
           <div className="tabs" role="group" aria-label="Filtrar por rol">
-            <button className={role === '' ? 'tab tab-active' : 'tab'} aria-pressed={role === ''} onClick={() => changeUrl({ rol: '', pagina: '' })}>Todos</button>
+            <button className={role === '' ? 'tab tab-active' : 'tab'} aria-pressed={role === ''} onClick={() => updateFilters({ rol: '', pagina: '' })}>Todos</button>
             {ROLES.map((r) => (
-              <button key={r} className={role === r ? 'tab tab-active' : 'tab'} aria-pressed={role === r} onClick={() => changeUrl({ rol: r, pagina: '' })}>
+              <button key={r} className={role === r ? 'tab tab-active' : 'tab'} aria-pressed={role === r} onClick={() => updateFilters({ rol: r, pagina: '' })}>
                 {roleLabels[r]}
               </button>
             ))}
@@ -206,7 +206,7 @@ function AdminUsers() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                applySearch(search);
+                searchUsersByText(search);
               }}
             >
               <input
@@ -217,11 +217,11 @@ function AdminUsers() {
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
-                  if (!e.target.value) applySearch('');
+                  if (!e.target.value) searchUsersByText('');
                 }}
               />
             </form>
-            <select aria-label="Ordenar usuarios" value={order} onChange={(e) => changeUrl({ orden: e.target.value === 'asc' ? 'antiguos' : '', pagina: '' })}>
+            <select aria-label="Ordenar usuarios" value={order} onChange={(e) => updateFilters({ orden: e.target.value === 'asc' ? 'antiguos' : '', pagina: '' })}>
               <option value="desc">Altas más recientes</option>
               <option value="asc">Altas más antiguas</option>
             </select>
@@ -289,9 +289,9 @@ function AdminUsers() {
         <p>{formatNumber(total)} {total === 1 ? 'usuario' : 'usuarios'}</p>
         {totalPages > 1 && (
           <div className="pager">
-            <button className="btn btn-outline" disabled={page <= 1} onClick={() => changeUrl({ pagina: page === 2 ? '' : String(page - 1) })}>Anterior</button>
+            <button className="btn btn-outline" disabled={page <= 1} onClick={() => updateFilters({ pagina: page === 2 ? '' : String(page - 1) })}>Anterior</button>
             <span>Página {page} de {totalPages}</span>
-            <button className="btn btn-outline" disabled={page >= totalPages} onClick={() => changeUrl({ pagina: String(page + 1) })}>Siguiente</button>
+            <button className="btn btn-outline" disabled={page >= totalPages} onClick={() => updateFilters({ pagina: String(page + 1) })}>Siguiente</button>
           </div>
         )}
       </div>

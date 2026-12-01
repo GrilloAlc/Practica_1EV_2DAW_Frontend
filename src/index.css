@@ -21,16 +21,7 @@
      Con 28 aún se perdían en las cifras pequeñas; con 12 aguantan bien en pantalla */
   --opsz: 'opsz' 12;
   --margen: clamp(20px, 5vw, 72px);
-  --radio: 2px;
   --radio-sm: 2px;
-
-  /* Nombres antiguos, para no romper estilos que aún los usen */
-  --texto: var(--tinta);
-  --oliva: var(--linea);
-  --oliva-claro: var(--niebla);
-  --beige: var(--acento-suave);
-  --crema: var(--niebla);
-  --serif: var(--font-serif);
 }
 
 * {
@@ -184,14 +175,6 @@ img {
   padding: 48px 0;
   color: var(--pizarra);
   text-align: center;
-}
-
-/* Título de sección dentro de una página: serif con raya fina debajo */
-.section-title {
-  margin: 0 0 24px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--linea);
-  font-size: clamp(26px, 3vw, 36px);
 }
 
 /* ---------- Botones ---------- */

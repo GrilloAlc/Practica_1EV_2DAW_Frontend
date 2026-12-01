@@ -4,11 +4,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createProperty, getProperty, updateProperty } from '../../api/properties';
 import AddressSearch from '../../components/AddressSearch';
 import { DetailSkeleton } from '../../components/Skeleton';
-import { findHouse, formatAddress, provinceFromPostalCode } from '../../utils/places';
+import { findExactAddress, formatAddress, provinceFromPostalCode } from '../../utils/places';
 import type { FoundAddress } from '../../utils/places';
 import { getErrorMessage, getErrorStatus } from '../../api/client';
 import { PROPERTY_STATUSES, PROPERTY_TYPES, formatNumber, formatPrice, isRentStatus, operationLabel } from '../../utils/labels';
-import { propertyPhotos, typeImage, photoSrc, photoSrcSet } from '../../utils/photos';
+import { propertyPhotos, typePhoto, photoSrc, photoSrcSet } from '../../utils/photos';
 import type { Property } from '../../types';
 
 const emptyForm = {
@@ -103,7 +103,7 @@ function PropertyForm({ id }: { id?: string }) {
     const timer = setTimeout(async () => {
       let found = null;
       try {
-        found = await findHouse(wanted, controller.signal);
+        found = await findExactAddress(wanted, controller.signal);
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
       }
@@ -401,7 +401,7 @@ function PropertyForm({ id }: { id?: string }) {
         <aside className="admin-preview" aria-label="Vista previa del anuncio">
           <p className="admin-preview-label">Vista previa del anuncio</p>
           <div className="admin-preview-photo">
-            <img src={photoSrc(preview.image || typeImage(preview.type), 800)} srcSet={photoSrcSet(preview.image || typeImage(preview.type))} alt="" sizes="360px" />
+            <img src={photoSrc(preview.image || typePhoto(preview.type), 800)} srcSet={photoSrcSet(preview.image || typePhoto(preview.type))} alt="" sizes="360px" />
             <span className="admin-preview-badge">{operationLabel(preview.status)}</span>
           </div>
           <p className="admin-preview-price">{preview.price ? formatPrice(preview) : rent ? 'Precio al mes' : 'Precio'}</p>

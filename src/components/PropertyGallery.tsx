@@ -10,7 +10,7 @@ interface GalleryProps {
 }
 
 // Fotos que se ven a la vez en el mosaico del ordenador. El resto, en la galería a pantalla completa
-const MOSAIC = 5;
+const PHOTOS_IN_MOSAIC = 5;
 
 // Galería de la ficha: en el ordenador, un mosaico con la portada grande; en el móvil, un carrusel que se
 // pasa con el dedo. Cualquier foto abre el visor a pantalla completa.
@@ -27,7 +27,7 @@ function PropertyGallery({ photos, title, badge }: GalleryProps) {
   }
 
   return (
-    <div className="gallery" data-count={Math.min(total, MOSAIC)}>
+    <div className="gallery" data-count={Math.min(total, PHOTOS_IN_MOSAIC)}>
       <div className="gallery-grid" onScroll={handleScroll}>
         {photos.map((src, i) => (
           <button
@@ -96,7 +96,7 @@ function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: 
     thumb?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [index, photos, total]);
 
-  function go(delta: number) {
+  function movePhoto(delta: number) {
     setIndex((i) => (i + delta + total) % total);
   }
 
@@ -107,10 +107,10 @@ function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: 
   function handleKeyDown(e: KeyboardEvent<HTMLDialogElement>) {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      go(1);
+      movePhoto(1);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      go(-1);
+      movePhoto(-1);
     }
   }
 
@@ -147,17 +147,17 @@ function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: 
         onTouchEnd={(e) => {
           if (touchX.current === null) return;
           const dx = e.changedTouches[0].clientX - touchX.current;
-          if (Math.abs(dx) > 40 && total > 1) go(dx < 0 ? 1 : -1);
+          if (Math.abs(dx) > 40 && total > 1) movePhoto(dx < 0 ? 1 : -1);
           touchX.current = null;
         }}
       >
         <img src={photoSrc(photos[index], 1600)} srcSet={photoSrcSet(photos[index])} key={photos[index]} sizes="100vw" alt={total > 1 ? `${title}, foto ${index + 1} de ${total}` : title} />
         {total > 1 && (
           <>
-            <button type="button" className="lightbox-nav lightbox-prev" onClick={() => go(-1)} aria-label="Foto anterior">
+            <button type="button" className="lightbox-nav lightbox-prev" onClick={() => movePhoto(-1)} aria-label="Foto anterior">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
-            <button type="button" className="lightbox-nav lightbox-next" onClick={() => go(1)} aria-label="Foto siguiente">
+            <button type="button" className="lightbox-nav lightbox-next" onClick={() => movePhoto(1)} aria-label="Foto siguiente">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </button>
           </>

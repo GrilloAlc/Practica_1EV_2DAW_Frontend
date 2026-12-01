@@ -24,14 +24,14 @@ const AREA_BY_ROLE: Record<string, string> = {
 };
 
 // true si la ruta es igual a "base" o cuelga de ella ("/admin" y "/admin/usuarios", pero no "/administrar")
-function isUnder(path: string, base: string) {
+function isInsidePath(path: string, base: string) {
   return path === base || path.startsWith(base + '/');
 }
 
 export function pageAfterLogin(from: string | undefined, role: string) {
   const home = homeForRole(role);
   // Sin página pedida, o si se pulsó Entrar desde el inicio: a la zona de su rol
-  if (!from || from === '/' || isUnder(from, '/acceso')) return home;
+  if (!from || from === '/' || isInsidePath(from, '/acceso')) return home;
 
   const path = from.split('?')[0];
 
@@ -44,7 +44,7 @@ export function pageAfterLogin(from: string | undefined, role: string) {
 
   // Zonas privadas: solo si son del rol
   const privateAreas = Object.entries(AREA_BY_ROLE);
-  const area = privateAreas.find(([, base]) => isUnder(path, base));
+  const area = privateAreas.find(([, base]) => isInsidePath(path, base));
   if (area) return area[0] === role ? from : home;
 
   // Páginas públicas y el perfil valen para todos

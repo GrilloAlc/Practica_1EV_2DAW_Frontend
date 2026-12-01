@@ -76,7 +76,7 @@ function AdminDashboard() {
     };
   }, [from, to, agentId]);
 
-  function changeUrl(values: Record<string, string>) {
+  function updateFilters(values: Record<string, string>) {
     const params = new URLSearchParams(searchParams);
     for (const k in values) {
       if (values[k]) params.set(k, values[k]);
@@ -149,15 +149,15 @@ function AdminDashboard() {
         <form className="admin-toolbar" onSubmit={(e) => e.preventDefault()} aria-label="Filtrar el resumen">
           <label>
             Desde
-            <input type="date" value={from} max={to || undefined} onChange={(e) => changeUrl({ desde: e.target.value })} />
+            <input type="date" value={from} max={to || undefined} onChange={(e) => updateFilters({ desde: e.target.value })} />
           </label>
           <label>
             Hasta
-            <input type="date" value={to} min={from || undefined} onChange={(e) => changeUrl({ hasta: e.target.value })} />
+            <input type="date" value={to} min={from || undefined} onChange={(e) => updateFilters({ hasta: e.target.value })} />
           </label>
           <label>
             Agente
-            <select value={agentId} onChange={(e) => changeUrl({ agente: e.target.value })}>
+            <select value={agentId} onChange={(e) => updateFilters({ agente: e.target.value })}>
               <option value="">Todos</option>
               {agentList.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
             </select>

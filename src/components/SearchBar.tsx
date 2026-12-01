@@ -3,7 +3,7 @@ import type { SyntheticEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './SearchBar.css';
 import { PROPERTY_TYPES, formatNumber } from '../utils/labels';
-import { CITIES, canonicalCity } from '../utils/places';
+import { CITIES, correctCityName } from '../utils/places';
 
 // Topes de precio: en venta, el precio total; en alquiler, lo que se paga al mes
 const SALE_CAPS = [200000, 300000, 500000, 750000, 1000000, 2000000, 5000000];
@@ -31,7 +31,7 @@ function SearchBar() {
     params.set('status', status);
     if (type) params.set('type', type);
     // "malaga" → "Málaga": el backend busca la ciudad tal cual está escrita
-    const cityName = canonicalCity(city);
+    const cityName = correctCityName(city);
     if (cityName) params.set('city', cityName);
     if (priceMax) params.set('priceMax', priceMax);
     navigate('/propiedades?' + params.toString());

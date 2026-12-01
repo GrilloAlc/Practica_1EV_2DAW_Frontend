@@ -31,7 +31,7 @@ const MAX_MESSAGE = 2000;
 
 // Convierte en enlaces las direcciones web de un texto (por ejemplo, la de la casa por la que se pregunta).
 // Los enlaces a esta misma web se abren en la misma pestaña
-function linkify(text: string): ReactNode[] {
+function addLinks(text: string): ReactNode[] {
   const parts = text.split(/(https?:\/\/[^\s<>"']+)/g);
   return parts.map((part, i) => {
     if (!/^https?:\/\//.test(part)) return part;
@@ -168,7 +168,7 @@ function TicketPage({ id }: { id: string }) {
   }
 
   // Vuelve a pedir el ticket para tener los mensajes, el estado y el historial al día
-  async function reload() {
+  async function reloadTicket() {
     const data = await getTicket(id);
     setTicket(data.ticket);
     setMessages(data.messages);
@@ -176,14 +176,14 @@ function TicketPage({ id }: { id: string }) {
   }
 
   // Ejecuta una acción con los botones bloqueados y recarga el ticket al terminar
-  async function run(action: () => Promise<unknown>, done?: string) {
+  async function runAction(action: () => Promise<unknown>, done?: string) {
     if (busy) return;
     setBusy(true);
     setError('');
     setNotice('');
     try {
       await action();
-      await reload().catch(() => undefined);
+      await reloadTicket().catch(() => undefined);
       if (done) setNotice(done);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -193,7 +193,7 @@ function TicketPage({ id }: { id: string }) {
 
   // Cerrar pide confirmación; el resto de estados se cambian directamente
   function changeStatus(status: string) {
-    const save = () => run(() => updateStatus(id, status), 'Estado actualizado.');
+    const save = () => runAction(() => updateStatus(id, status), 'Estado actualizado.');
     if (status !== 'CERRADO') {
       save();
       return;
@@ -210,7 +210,7 @@ function TicketPage({ id }: { id: string }) {
   }
 
   async function askReopen() {
-    await run(() => reopenTicket(id), 'Hemos recibido tu petición. Te avisaremos cuando la revisemos.');
+    await runAction(() => reopenTicket(id), 'Hemos recibido tu petición. Te avisaremos cuando la revisemos.');
   }
 
   // El admin rechaza la petición de reapertura: el ticket sigue resuelto
@@ -219,7 +219,7 @@ function TicketPage({ id }: { id: string }) {
       title: '¿Rechazar la reapertura?',
       message: 'El ticket seguirá resuelto y el cliente podrá confirmar el cierre.',
       confirmLabel: 'Rechazar',
-      onConfirm: () => run(() => denyReopen(id), 'Petición de reapertura rechazada.'),
+      onConfirm: () => runAction(() => denyReopen(id), 'Petición de reapertura rechazada.'),
     });
   }
 
@@ -234,7 +234,7 @@ function TicketPage({ id }: { id: string }) {
       await addMessage(ticket!, text);
       // El mensaje ya está enviado: se vacía aunque falle la recarga, para no mandarlo dos veces
       setReply('');
-      await reload().catch(() => undefined);
+      await reloadTicket().catch(() => undefined);
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -287,7 +287,7 @@ function TicketPage({ id }: { id: string }) {
           <p>{isCustomer ? 'Has pedido reabrir esta consulta. Te avisaremos cuando la revisemos.' : 'El cliente ha pedido reabrir este ticket.'}</p>
           {isAdmin && (
             <div className="ticket-reopen-actions">
-              <button className="btn" disabled={busy} onClick={() => run(() => updateStatus(id, 'EN_CURSO'), 'Ticket reabierto.')}>Reabrir</button>
+              <button className="btn" disabled={busy} onClick={() => runAction(() => updateStatus(id, 'EN_CURSO'), 'Ticket reabierto.')}>Reabrir</button>
               <button className="btn btn-outline" disabled={busy} onClick={rejectReopen}>Rechazar</button>
             </div>
           )}
@@ -306,7 +306,7 @@ function TicketPage({ id }: { id: string }) {
                 <strong>{ticket.customer.name}</strong> <span className="ticket-role">Cliente</span>{' '}
                 <time className="ticket-date" dateTime={ticket.createdAt}>{formatDateTime(ticket.createdAt)}</time>
               </p>
-              <p>{linkify(ticket.description)}</p>
+              <p>{addLinks(ticket.description)}</p>
             </div>
           </div>
 
@@ -318,7 +318,7 @@ function TicketPage({ id }: { id: string }) {
                   <strong>{m.author.name}</strong> {m.author.role && <span className="ticket-role">{roleLabels[m.author.role]}</span>}{' '}
                   <time className="ticket-date" dateTime={m.createdAt}>{formatDateTime(m.createdAt)}</time>
                 </p>
-                <p>{linkify(m.body)}</p>
+                <p>{addLinks(m.body)}</p>
               </div>
             </div>
           ))}
@@ -368,7 +368,7 @@ function TicketPage({ id }: { id: string }) {
                 <dt>Prioridad</dt>
                 <dd>
                   {!closed ? (
-                    <select aria-label="Prioridad" value={ticket.priority} disabled={busy} onChange={(e) => run(() => updatePriority(id, Number(e.target.value)), 'Prioridad actualizada.')}>
+                    <select aria-label="Prioridad" value={ticket.priority} disabled={busy} onChange={(e) => runAction(() => updatePriority(id, Number(e.target.value)), 'Prioridad actualizada.')}>
                       {options.priorities.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
                     </select>
                   ) : <span className={priorityClass(ticket.priority)}>{priorityLabels[ticket.priority]}</span>}
@@ -392,7 +392,7 @@ function TicketPage({ id }: { id: string }) {
                 <dt>Agente asignado</dt>
                 <dd>
                   {isAdmin && !closed ? (
-                    <select aria-label="Agente asignado" value={ticket.agent ? ticket.agent._id : ''} disabled={busy} onChange={(e) => run(() => assignTicket(id, e.target.value), e.target.value ? 'Agente asignado.' : 'El ticket se ha quedado sin agente.')}>
+                    <select aria-label="Agente asignado" value={ticket.agent ? ticket.agent._id : ''} disabled={busy} onChange={(e) => runAction(() => assignTicket(id, e.target.value), e.target.value ? 'Agente asignado.' : 'El ticket se ha quedado sin agente.')}>
                       <option value="">Sin asignar</option>
                       {ticket.agent && !agents.some((a) => a._id === ticket.agent!._id) && <option value={ticket.agent._id}>{ticket.agent.name}</option>}
                       {agents.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}

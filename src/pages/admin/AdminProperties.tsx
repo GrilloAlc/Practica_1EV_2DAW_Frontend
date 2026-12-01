@@ -4,7 +4,7 @@ import { deactivateProperty, getPropertiesPage, reactivateProperty, updateProper
 import { getErrorMessage } from '../../api/client';
 import { PROPERTY_STATUSES, PROPERTY_TYPES, formatNumber, formatPrice } from '../../utils/labels';
 import { coverPhoto, photoSrc, photoSrcSet } from '../../utils/photos';
-import { canonicalCity } from '../../utils/places';
+import { correctCityName } from '../../utils/places';
 import { TableSkeleton } from '../../components/Skeleton';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import type { Question } from '../../components/ConfirmDialog';
@@ -61,7 +61,7 @@ function AdminProperties() {
     };
   }, [searchParams]);
 
-  function changeUrl(changes: Record<string, string>) {
+  function updateFilters(changes: Record<string, string>) {
     const params = new URLSearchParams(searchParams);
     for (const k in changes) {
       if (changes[k]) params.set(k, changes[k]);
@@ -159,30 +159,30 @@ function AdminProperties() {
       <div className="table-box">
         <div className="table-tools">
           <div className="admin-filters">
-            <select aria-label="Filtrar por visibilidad" value={visibility} onChange={(e) => changeUrl({ visibles: e.target.value, pagina: '' })}>
+            <select aria-label="Filtrar por visibilidad" value={visibility} onChange={(e) => updateFilters({ visibles: e.target.value, pagina: '' })}>
               <option value="">Activas y desactivadas</option>
               <option value="true">Solo activas</option>
               <option value="false">Solo desactivadas</option>
             </select>
-            <select aria-label="Filtrar por estado" value={status} onChange={(e) => changeUrl({ estado: e.target.value, pagina: '' })}>
+            <select aria-label="Filtrar por estado" value={status} onChange={(e) => updateFilters({ estado: e.target.value, pagina: '' })}>
               <option value="">Todos los estados</option>
               {PROPERTY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
-            <select aria-label="Filtrar por tipo" value={type} onChange={(e) => changeUrl({ tipo: e.target.value, pagina: '' })}>
+            <select aria-label="Filtrar por tipo" value={type} onChange={(e) => updateFilters({ tipo: e.target.value, pagina: '' })}>
               <option value="">Todos los tipos</option>
               {PROPERTY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                const name = canonicalCity(city);
+                const name = correctCityName(city);
                 setCity(name);
-                changeUrl({ ciudad: name, pagina: '' });
+                updateFilters({ ciudad: name, pagina: '' });
               }}
             >
               <input className="table-search" type="search" aria-label="Filtrar por ciudad" placeholder="Ciudad…" value={city} onChange={(e) => {
                 setCity(e.target.value);
-                if (!e.target.value) changeUrl({ ciudad: '', pagina: '' });
+                if (!e.target.value) updateFilters({ ciudad: '', pagina: '' });
               }} />
             </form>
           </div>
@@ -204,8 +204,8 @@ function AdminProperties() {
         <p>{text ? `${visible.length} de ${list.length} en esta página · ` : ''}Página {page} de {totalPages}</p>
         {totalPages > 1 && (
           <div className="pager">
-            <button className="btn btn-outline" disabled={page <= 1} onClick={() => changeUrl({ pagina: page === 2 ? '' : String(page - 1) })}>Anterior</button>
-            <button className="btn btn-outline" disabled={page >= totalPages} onClick={() => changeUrl({ pagina: String(page + 1) })}>Siguiente</button>
+            <button className="btn btn-outline" disabled={page <= 1} onClick={() => updateFilters({ pagina: page === 2 ? '' : String(page - 1) })}>Anterior</button>
+            <button className="btn btn-outline" disabled={page >= totalPages} onClick={() => updateFilters({ pagina: String(page + 1) })}>Siguiente</button>
           </div>
         )}
       </div>

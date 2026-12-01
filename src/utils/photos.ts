@@ -8,7 +8,7 @@ const TYPE_IMAGES: Record<string, string> = {
   Terreno: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef',
 };
 
-export function typeImage(type: string) {
+export function typePhoto(type: string) {
   return TYPE_IMAGES[type] || TYPE_IMAGES.Piso;
 }
 
@@ -17,7 +17,7 @@ export function typeImage(type: string) {
 export function propertyPhotos(property: Property): string[] {
   if (property.images && property.images.length > 0) return property.images;
   if (property.image) return [property.image];
-  return [typeImage(property.type)];
+  return [typePhoto(property.type)];
 }
 
 export function coverPhoto(property: Property) {

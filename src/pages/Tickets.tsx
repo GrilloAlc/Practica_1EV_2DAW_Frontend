@@ -132,7 +132,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
   }, [isAdmin, customerText, customerName]);
 
   // Cambia filtros de la URL. Al cambiar un filtro se vuelve a la primera página
-  function changeUrl(values: Record<string, string>, keepPage = false) {
+  function updateFilters(values: Record<string, string>, keepPage = false) {
     const params = new URLSearchParams(searchParams);
     for (const k in values) {
       if (values[k]) params.set(k, values[k]);
@@ -165,7 +165,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
 
   function removeChip(key: string) {
     if (key === 'cliente') setCustomerText('');
-    changeUrl({ [key]: '' });
+    updateFilters({ [key]: '' });
   }
 
   function clearAll() {
@@ -195,9 +195,9 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
         <div className="table-tools ticket-tools">
           {/* Fila 1: el estado, que es el filtro de todos los días */}
           <div className="tabs" role="group" aria-label="Filtrar por estado">
-            <button className={status === '' ? 'tab tab-active' : 'tab'} aria-pressed={status === ''} onClick={() => changeUrl({ estado: '' })}>Todos</button>
+            <button className={status === '' ? 'tab tab-active' : 'tab'} aria-pressed={status === ''} onClick={() => updateFilters({ estado: '' })}>Todos</button>
             {options.statuses.map((s) => (
-              <button key={s} className={status === s ? 'tab tab-active' : 'tab'} aria-pressed={status === s} onClick={() => changeUrl({ estado: s })}>
+              <button key={s} className={status === s ? 'tab tab-active' : 'tab'} aria-pressed={status === s} onClick={() => updateFilters({ estado: s })}>
                 {statusLabel(s, isCustomer)}
               </button>
             ))}
@@ -211,7 +211,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
               aria-label={isCustomer ? 'Buscar en esta página de consultas' : 'Buscar en esta página de tickets'}
               placeholder={isCustomer ? 'Código o asunto…' : 'Código, asunto o nombre…'}
               value={search}
-              onChange={(e) => changeUrl({ q: e.target.value }, true)}
+              onChange={(e) => updateFilters({ q: e.target.value }, true)}
             />
             {!isCustomer && (
               <button
@@ -225,7 +225,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                 {chips.length > 0 && <span className="ticket-tools-count">{chips.length}</span>}
               </button>
             )}
-            <select className="table-search ticket-tools-select ticket-tools-sort" aria-label="Ordenar" value={sort} onChange={(e) => changeUrl({ orden: e.target.value === defaultSort ? '' : e.target.value })}>
+            <select className="table-search ticket-tools-select ticket-tools-sort" aria-label="Ordenar" value={sort} onChange={(e) => updateFilters({ orden: e.target.value === defaultSort ? '' : e.target.value })}>
               {Object.entries(SORTS)
                 .filter(([, option]) => !(isCustomer && option.staffOnly))
                 .map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}
@@ -237,7 +237,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
             <div id="ticket-more-filters" className="ticket-more">
               <label>
                 Prioridad
-                <select value={priority} onChange={(e) => changeUrl({ prioridad: e.target.value })}>
+                <select value={priority} onChange={(e) => updateFilters({ prioridad: e.target.value })}>
                   <option value="">Toda prioridad</option>
                   {options.priorities.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
                 </select>
@@ -245,7 +245,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
               {/* Las categorías son los tipos de consulta (las mismas que elige el cliente al escribir) */}
               <label>
                 Categoría
-                <select value={category} onChange={(e) => changeUrl({ categoria: e.target.value })}>
+                <select value={category} onChange={(e) => updateFilters({ categoria: e.target.value })}>
                   <option value="">Todas</option>
                   {options.categories.map((c) => <option key={c} value={c}>{categoryLabels[c] || c}</option>)}
                 </select>
@@ -255,7 +255,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      changeUrl({ cliente: customerText.trim() });
+                      updateFilters({ cliente: customerText.trim() });
                     }}
                   >
                     <label>
@@ -270,8 +270,8 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                           const value = e.target.value;
                           setCustomerText(value);
                           // Vaciar el campo quita el filtro; elegir una sugerencia lo aplica al momento
-                          if (!value) changeUrl({ cliente: '' });
-                          else if (suggestions.includes(value)) changeUrl({ cliente: value });
+                          if (!value) updateFilters({ cliente: '' });
+                          else if (suggestions.includes(value)) updateFilters({ cliente: value });
                         }}
                       />
                     </label>
@@ -281,7 +281,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                   </form>
                   <label>
                     Agente
-                    <select value={agentName} onChange={(e) => changeUrl({ agente: e.target.value })}>
+                    <select value={agentName} onChange={(e) => updateFilters({ agente: e.target.value })}>
                       <option value="">Todos</option>
                       <option value="sin-asignar">Sin asignar</option>
                       {agentName && agentName !== 'sin-asignar' && !agents.some((a) => a.name === agentName) && <option value={agentName}>{agentName}</option>}
@@ -289,7 +289,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                     </select>
                   </label>
                   <label className="table-check">
-                    <input type="checkbox" checked={reopenOnly} onChange={(e) => changeUrl({ reabrir: e.target.checked ? '1' : '' })} />
+                    <input type="checkbox" checked={reopenOnly} onChange={(e) => updateFilters({ reabrir: e.target.checked ? '1' : '' })} />
                     Solo los que piden reabrir
                   </label>
                 </>
@@ -388,9 +388,9 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
         </p>
         {totalPages > 1 && (
           <div className="pager">
-            <button className="btn btn-outline" disabled={page <= 1} onClick={() => changeUrl({ pagina: page === 2 ? '' : String(page - 1) }, true)}>Anterior</button>
+            <button className="btn btn-outline" disabled={page <= 1} onClick={() => updateFilters({ pagina: page === 2 ? '' : String(page - 1) }, true)}>Anterior</button>
             <span>Página {page} de {totalPages}</span>
-            <button className="btn btn-outline" disabled={page >= totalPages} onClick={() => changeUrl({ pagina: String(page + 1) }, true)}>Siguiente</button>
+            <button className="btn btn-outline" disabled={page >= totalPages} onClick={() => updateFilters({ pagina: String(page + 1) }, true)}>Siguiente</button>
           </div>
         )}
       </div>

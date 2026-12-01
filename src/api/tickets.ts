@@ -19,24 +19,24 @@ export async function getTicketOptions(): Promise<TicketOptions> {
 
 const OLD_PRIORITIES: Record<string, number> = { BAJA: 1, MEDIA: 2, ALTA: 3 };
 
-export function toPriority(value: unknown): number {
+function toPriority(value: unknown): number {
   const n = Number(value);
   if (n === 1 || n === 2 || n === 3) return n;
   return OLD_PRIORITIES[String(value).toUpperCase()] || 2;
 }
 
 // Si un usuario ya no existe, el backend devuelve null en su lugar: se muestra así en vez de fallar
-const MISSING_USER = { _id: '', name: 'Usuario eliminado' };
+const DELETED_USER = { _id: '', name: 'Usuario eliminado' };
 
-function normalizeTicket(t: Ticket): Ticket {
-  return { ...t, priority: toPriority(t.priority), customer: t.customer || MISSING_USER, agent: t.agent || null };
+function cleanTicket(t: Ticket): Ticket {
+  return { ...t, priority: toPriority(t.priority), customer: t.customer || DELETED_USER, agent: t.agent || null };
 }
 
-function normalizeDetail(d: TicketDetailData): TicketDetailData {
+function cleanTicketDetail(d: TicketDetailData): TicketDetailData {
   return {
-    ticket: normalizeTicket(d.ticket),
-    messages: (d.messages || []).map((m) => ({ ...m, author: m.author || MISSING_USER })),
-    history: (d.history || []).map((h) => ({ ...h, changedBy: h.changedBy || MISSING_USER })),
+    ticket: cleanTicket(d.ticket),
+    messages: (d.messages || []).map((m) => ({ ...m, author: m.author || DELETED_USER })),
+    history: (d.history || []).map((h) => ({ ...h, changedBy: h.changedBy || DELETED_USER })),
   };
 }
 
@@ -66,13 +66,13 @@ export async function getTicketsPage(filters: TicketFilters = {}): Promise<Page<
     unassigned: filters.unassigned ? 'true' : undefined,
     reopenRequested: filters.reopenRequested ? 'true' : undefined,
   });
-  return { ...res, data: res.data.map(normalizeTicket) };
+  return { ...res, data: res.data.map(cleanTicket) };
 }
 
 // GET /api/tickets/:id → { ticket, messages, history }: el ticket con sus mensajes (con el rol del autor)
 // y su historial de estados, del más antiguo al más reciente. 403 si no es tuyo, 404 si no existe
 export async function getTicket(id: string): Promise<TicketDetailData> {
-  return normalizeDetail(await api.get('/tickets/' + id));
+  return cleanTicketDetail(await api.get('/tickets/' + id));
 }
 
 // POST /api/ticket-messages → { ticketId, body }

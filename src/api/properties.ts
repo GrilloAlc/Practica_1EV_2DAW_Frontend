@@ -23,7 +23,7 @@ export interface PropertyFilters {
 }
 
 // Se piden 50 por página, el máximo que permite el backend (si se pide más, él mismo lo deja en 50)
-export const PROPERTIES_PER_PAGE = 50;
+const PROPERTIES_PER_PAGE = 50;
 
 // GET /api/properties → { data, pagesData }. Al ADMIN el backend le da también las desactivadas: por eso la web
 // pública pide siempre isActive=true y solo el panel elige otra cosa

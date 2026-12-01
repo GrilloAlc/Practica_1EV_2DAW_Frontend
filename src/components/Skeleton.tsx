@@ -3,7 +3,7 @@ import './Skeleton.css';
 // Cajas grises con la forma de lo que se está cargando: la lista de casas (Propiedades), la ficha de una casa
 // (PropertyDetail y el formulario del panel) y las tablas (tickets y páginas del panel)
 
-function Bar({ width = '100%', height = 14, className = '' }: { width?: string | number; height?: number; className?: string }) {
+function GreyBar({ width = '100%', height = 14, className = '' }: { width?: string | number; height?: number; className?: string }) {
   return <span className={'skeleton ' + className} style={{ width, height }} />;
 }
 
@@ -13,16 +13,16 @@ function PropertyCardSkeleton() {
     <div className="skeleton-card" aria-hidden="true">
       <span className="skeleton skeleton-card-photo" />
       <div className="skeleton-card-body">
-        <Bar width="40%" height={26} />
-        <Bar width="70%" height={18} />
-        <Bar width="50%" />
+        <GreyBar width="40%" height={26} />
+        <GreyBar width="70%" height={18} />
+        <GreyBar width="50%" />
         <div className="skeleton-row">
-          <Bar width={56} height={24} />
-          <Bar width={64} height={24} />
-          <Bar width={72} height={24} />
+          <GreyBar width={56} height={24} />
+          <GreyBar width={64} height={24} />
+          <GreyBar width={72} height={24} />
         </div>
-        <Bar />
-        <Bar width="85%" />
+        <GreyBar />
+        <GreyBar width="85%" />
       </div>
     </div>
   );
@@ -43,15 +43,15 @@ export function DetailSkeleton() {
       <span className="skeleton skeleton-detail-photo" aria-hidden="true" />
       <div className="skeleton-detail" aria-hidden="true">
         <div className="skeleton-stack">
-          <Bar width="60%" height={36} />
-          <Bar width="40%" />
-          <Bar width="30%" height={34} />
-          <Bar height={80} className="skeleton-gap" />
-          <Bar />
-          <Bar width="92%" />
-          <Bar width="75%" />
+          <GreyBar width="60%" height={36} />
+          <GreyBar width="40%" />
+          <GreyBar width="30%" height={34} />
+          <GreyBar height={80} className="skeleton-gap" />
+          <GreyBar />
+          <GreyBar width="92%" />
+          <GreyBar width="75%" />
         </div>
-        <Bar height={260} />
+        <GreyBar height={260} />
       </div>
     </div>
   );
@@ -63,10 +63,10 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
     <div className="skeleton-table" role="status" aria-label="Cargando">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="skeleton-table-row" aria-hidden="true">
-          <Bar width={64} />
-          <Bar width="40%" />
-          <Bar width="15%" />
-          <Bar width={80} height={22} />
+          <GreyBar width={64} />
+          <GreyBar width="40%" />
+          <GreyBar width="15%" />
+          <GreyBar width={80} height={22} />
         </div>
       ))}
     </div>

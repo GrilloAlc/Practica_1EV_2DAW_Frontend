@@ -8,7 +8,7 @@ import { getPropertiesPage } from '../api/properties';
 import type { PropertyFilters } from '../api/properties';
 import { getErrorMessage } from '../api/client';
 import { PROPERTY_TYPES, formatNumber, typePlurals } from '../utils/labels';
-import { canonicalCity, parseZone, zoneSuggestions, zoneText } from '../utils/places';
+import { correctCityName, zoneFromText, zoneSuggestions, zoneToText } from '../utils/places';
 import RangeSlider from '../components/RangeSlider';
 import type { Page, Property } from '../types';
 
@@ -52,7 +52,7 @@ function Properties() {
   const status = searchParams.get('status') || '';
   const type = searchParams.get('type') || '';
   // La ciudad de la URL también se corrige ("malaga" → "Málaga"), por si llega de un enlace escrito a mano
-  const appliedCity = canonicalCity(searchParams.get('city') || '');
+  const appliedCity = correctCityName(searchParams.get('city') || '');
   const sort = SORTS[searchParams.get('sort') || ''] ? searchParams.get('sort')! : 'newest';
   const page = pageFromUrl(searchParams.get('page'));
 
@@ -61,7 +61,7 @@ function Properties() {
     getPropertiesPage({
       status: searchParams.get('status') || undefined,
       type: searchParams.get('type') || undefined,
-      city: canonicalCity(searchParams.get('city') || '') || undefined,
+      city: correctCityName(searchParams.get('city') || '') || undefined,
       priceMin: searchParams.get('priceMin') || undefined,
       priceMax: searchParams.get('priceMax') || undefined,
       areaMin: searchParams.get('areaMin') || undefined,
@@ -106,7 +106,7 @@ function Properties() {
   const totalPages = Math.max(1, results?.page.pagesData.totalPages || 1);
 
   // Cambia solo los valores indicados de la URL (si están vacíos se quitan)
-  function changeUrl(changes: Record<string, string>) {
+  function updateFilters(changes: Record<string, string>) {
     const params = new URLSearchParams(searchParams);
     for (const key in changes) {
       if (changes[key]) {
@@ -152,7 +152,7 @@ function Properties() {
         </p>
         <label className="properties-sort">
           Ordenar por
-          <select value={sort} onChange={(e) => changeUrl({ sort: e.target.value === 'newest' ? '' : e.target.value, page: '' })}>
+          <select value={sort} onChange={(e) => updateFilters({ sort: e.target.value === 'newest' ? '' : e.target.value, page: '' })}>
             <option value="newest">Más recientes</option>
             <option value="price_asc">Más baratas</option>
             <option value="price_desc">Más caras</option>
@@ -167,7 +167,7 @@ function Properties() {
           key={cacheKey}
           open={showFilters}
           onApply={(filters) => {
-            changeUrl({ ...filters, page: '' });
+            updateFilters({ ...filters, page: '' });
             setShowFilters(false);
           }}
           onClear={clearFilters}
@@ -194,12 +194,12 @@ function Properties() {
               <div className="empty table-box">
                 <strong>Esta página no existe</strong>
                 Hay {formatNumber(total)} casas en {totalPages} {totalPages === 1 ? 'página' : 'páginas'}.{' '}
-                <button type="button" className="link-button" onClick={() => changeUrl({ page: '' })}>Ir a la primera</button>
+                <button type="button" className="link-button" onClick={() => updateFilters({ page: '' })}>Ir a la primera</button>
               </div>
             ) : appliedCity ? (
               <div className="empty table-box">
                 <strong>Ahora mismo no hay casas así en {appliedCity}</strong>
-                <button type="button" className="link-button" onClick={() => changeUrl({ city: '', page: '' })}>Busca lo mismo en todas las ciudades</button>{' '}
+                <button type="button" className="link-button" onClick={() => updateFilters({ city: '', page: '' })}>Busca lo mismo en todas las ciudades</button>{' '}
                 o <button type="button" className="link-button" onClick={clearFilters}>quita todos los filtros</button>.
               </div>
             ) : (
@@ -220,11 +220,11 @@ function Properties() {
 
           {!failed && totalPages > 1 && properties.length > 0 && (
             <nav className="pagination" aria-label="Páginas de resultados">
-              <button type="button" disabled={page <= 1} onClick={() => changeUrl({ page: page === 2 ? '' : String(page - 1) })}>Anterior</button>
+              <button type="button" disabled={page <= 1} onClick={() => updateFilters({ page: page === 2 ? '' : String(page - 1) })}>Anterior</button>
               <span className="pagination-current">
                 Página {page} de {totalPages}
               </span>
-              <button type="button" disabled={page >= totalPages} onClick={() => changeUrl({ page: String(page + 1) })}>Siguiente</button>
+              <button type="button" disabled={page >= totalPages} onClick={() => updateFilters({ page: String(page + 1) })}>Siguiente</button>
             </nav>
           )}
         </section>
@@ -273,7 +273,7 @@ function FiltersForm({ open, onApply, onClear }: FiltersFormProps) {
   const rent = status === 'Disponible para alquilar';
   const [type, setType] = useState(searchParams.get('type') || '');
   // Zona: ciudad, provincia o código postal en un solo campo
-  const [zone, setZone] = useState(zoneText(searchParams.get('city'), searchParams.get('province'), searchParams.get('postalCode')));
+  const [zone, setZone] = useState(zoneToText(searchParams.get('city'), searchParams.get('province'), searchParams.get('postalCode')));
   const prices = rent ? RENT_SCALE : SALE_SCALE;
   const [price, setPrice] = useState(() => rangeFromUrl(searchParams.get('priceMin'), searchParams.get('priceMax'), rent ? RENT_SCALE : SALE_SCALE));
   const [area, setArea] = useState(() => rangeFromUrl(searchParams.get('areaMin'), searchParams.get('areaMax'), AREA_SCALE));
@@ -290,7 +290,7 @@ function FiltersForm({ open, onApply, onClear }: FiltersFormProps) {
     onApply({
       status,
       type,
-      ...parseZone(zone),
+      ...zoneFromText(zone),
       ...rangeToUrl(price, prices, 'price'),
       ...rangeToUrl(area, AREA_SCALE, 'area'),
     });

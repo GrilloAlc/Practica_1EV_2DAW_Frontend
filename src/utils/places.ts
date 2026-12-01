@@ -28,7 +28,7 @@ const PROVINCES: Record<string, string> = {
 };
 
 // Las provincias en orden alfabético, para el filtro del listado
-export const PROVINCE_NAMES = Object.values(PROVINCES).sort((a, b) => a.localeCompare(b, 'es'));
+const PROVINCE_NAMES = Object.values(PROVINCES).sort((a, b) => a.localeCompare(b, 'es'));
 
 export function provinceFromPostalCode(postalCode: string) {
   return PROVINCES[postalCode.slice(0, 2)] || '';
@@ -96,7 +96,7 @@ function simplifyStreet(text: string) {
 
 // Busca el portal exacto (calle + número) para colocar bien el punto en el mapa.
 // Devuelve null si OpenStreetMap no tiene ese número en esa calle.
-export async function findHouse(a: FoundAddress, signal?: AbortSignal) {
+export async function findExactAddress(a: FoundAddress, signal?: AbortSignal) {
   const number = a.number.trim().toLowerCase();
   if (!number) return null;
   // Sin código postal: una calle larga tiene varios y el de la calle elegida puede no ser el del portal
@@ -155,7 +155,7 @@ const ALIASES: Record<string, string> = {
 };
 
 // "Málaga" → "malaga"; "Donostia / San Sebastián" → "donostia san sebastian"
-function simplifyName(text: string) {
+function simplifyCityName(text: string) {
   return text
     .toLowerCase()
     .normalize('NFD')
@@ -164,16 +164,16 @@ function simplifyName(text: string) {
     .trim();
 }
 
-const BY_NAME = new Map(CITIES.map((c) => [simplifyName(c), c]));
+const CITY_BY_SIMPLE_NAME = new Map(CITIES.map((c) => [simplifyCityName(c), c]));
 const SMALL_WORDS = ['de', 'del', 'la', 'las', 'los', 'el', 'y', 'des', 'a'];
 
 // Nombre de la ciudad tal y como está guardado. Si no se conoce y está escrito todo en minúsculas,
 // se pone mayúscula al inicio de cada palabra; si ya trae mayúsculas ("Sant Sadurní d'Anoia"), se deja igual
-export function canonicalCity(input: string) {
+export function correctCityName(input: string) {
   const text = input.trim().replace(/\s+/g, ' ');
   if (!text) return '';
-  const key = simplifyName(text);
-  const known = ALIASES[key] || BY_NAME.get(key);
+  const key = simplifyCityName(text);
+  const known = ALIASES[key] || CITY_BY_SIMPLE_NAME.get(key);
   if (known) return known;
   if (text !== text.toLowerCase()) return text;
   return text
@@ -197,20 +197,20 @@ export function zoneSuggestions() {
 
 // Texto escrito → filtros del backend. 5 números = código postal; "X (provincia)" o una provincia que no es
 // ciudad = provincia; lo demás, ciudad
-export function parseZone(input: string): { city: string; province: string; postalCode: string } {
+export function zoneFromText(input: string): { city: string; province: string; postalCode: string } {
   const text = input.trim();
   const none = { city: '', province: '', postalCode: '' };
   if (!text) return none;
   if (/^\d{5}$/.test(text)) return { ...none, postalCode: text };
   const withoutSuffix = text.endsWith(PROVINCE_SUFFIX) ? text.slice(0, -PROVINCE_SUFFIX.length) : null;
-  const province = PROVINCE_NAMES.find((p) => simplifyName(p) === simplifyName(withoutSuffix ?? text));
-  if (province && (withoutSuffix !== null || !BY_NAME.has(simplifyName(text)))) return { ...none, province };
-  return { ...none, city: canonicalCity(text) };
+  const province = PROVINCE_NAMES.find((p) => simplifyCityName(p) === simplifyCityName(withoutSuffix ?? text));
+  if (province && (withoutSuffix !== null || !CITY_BY_SIMPLE_NAME.has(simplifyCityName(text)))) return { ...none, province };
+  return { ...none, city: correctCityName(text) };
 }
 
 // Filtros de la URL → texto del campo
-export function zoneText(city: string | null, province: string | null, postalCode: string | null) {
-  if (city) return canonicalCity(city);
+export function zoneToText(city: string | null, province: string | null, postalCode: string | null) {
+  if (city) return correctCityName(city);
   if (province) return province + PROVINCE_SUFFIX;
   return postalCode || '';
 }

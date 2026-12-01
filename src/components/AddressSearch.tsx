@@ -45,7 +45,7 @@ function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void
     };
   }, [query]);
 
-  function choose(address: FoundAddress) {
+  function chooseSuggestion(address: FoundAddress) {
     onSelect(address);
     setQuery('');
     setResults([]);
@@ -62,7 +62,7 @@ function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void
       setActive(active <= 0 ? results.length - 1 : active - 1);
     } else if (e.key === 'Enter' && active >= 0) {
       e.preventDefault();
-      choose(results[active]);
+      chooseSuggestion(results[active]);
     } else if (e.key === 'Escape') {
       setOpen(false);
     }
@@ -111,7 +111,7 @@ function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void
                 className={i === active ? 'is-active' : ''}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  choose(a);
+                  chooseSuggestion(a);
                 }}
               >
                 <strong>{a.street}{a.number ? ' ' + a.number : ''}</strong>
