@@ -209,7 +209,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
               className="table-search"
               type="search"
               aria-label={isCustomer ? 'Buscar en esta página de consultas' : 'Buscar en esta página de tickets'}
-              placeholder="Código, asunto o nombre…"
+              placeholder={isCustomer ? 'Código o asunto…' : 'Código, asunto o nombre…'}
               value={search}
               onChange={(e) => changeUrl({ q: e.target.value }, true)}
             />

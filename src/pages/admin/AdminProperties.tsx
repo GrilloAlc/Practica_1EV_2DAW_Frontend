@@ -224,7 +224,7 @@ function PropertyTable({ list, busy, onToggle, onStatus }: PropertyTableProps) {
   return (
     <table className="table" aria-label="Casas del catálogo">
       <thead>
-        <tr><th>Propiedad</th><th>Tipo</th><th>Estado</th><th>Ciudad</th><th>Precio</th><th>Visible</th><th>Acciones</th></tr>
+        <tr><th>Propiedad</th><th>Estado</th><th>Precio</th><th>Visible</th><th>Acciones</th></tr>
       </thead>
       <tbody>
         {list.map((p) => (
@@ -232,16 +232,17 @@ function PropertyTable({ list, busy, onToggle, onStatus }: PropertyTableProps) {
             <td className="cell-title">
               <span className="admin-property">
                 <img src={photoSrc(coverPhoto(p), 240)} srcSet={photoSrcSet(coverPhoto(p))} className="admin-thumb" alt="" width={72} height={54} loading="lazy" sizes="72px" />
-                {p.isActive ? <Link to={`/propiedades/${p._id}`} state={{ property: p }}>{p.title}</Link> : <strong>{p.title}</strong>}
+                <span>
+                  {p.isActive ? <Link to={`/propiedades/${p._id}`} state={{ property: p }}>{p.title}</Link> : <strong>{p.title}</strong>}
+                  <small className="admin-table-sub">{p.type} · {p.address.city}</small>
+                </span>
               </span>
             </td>
-            <td data-label="Tipo">{p.type}</td>
             <td data-label="Estado">
               <select aria-label={`Estado de ${p.title}`} value={p.status} disabled={busy === p._id} onChange={(e) => onStatus(p, e.target.value)}>
                 {PROPERTY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </td>
-            <td data-label="Ciudad">{p.address.city}</td>
             <td data-label="Precio" className="cell-code"><strong>{formatPrice(p)}</strong></td>
             <td data-label="Visible"><span className={p.isActive ? 'status-badge status-on' : 'status-badge status-off'}>{p.isActive ? 'Activa' : 'Inactiva'}</span></td>
             <td data-label="Acciones">

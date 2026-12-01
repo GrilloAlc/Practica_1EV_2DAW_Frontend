@@ -251,7 +251,7 @@ function AdminUsers() {
                         <strong>{u.name}{isMe ? ' (tú)' : ''}</strong>
                       </span>
                     </td>
-                    <td data-label="Correo" className="cell-muted">{u.email}</td>
+                    <td data-label="Correo" className="cell-muted cell-email">{u.email}</td>
                     <td data-label="Rol">
                       {isMe ? (
                         roleLabels[u.role]

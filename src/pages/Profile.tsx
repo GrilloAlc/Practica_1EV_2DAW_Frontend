@@ -120,7 +120,7 @@ function Profile() {
         </div>
       </form>
 
-      <form className="form-box" onSubmit={handlePassword} onChange={() => setPasswordChanged(false)} noValidate>
+      <form className="form-box profile-session" onSubmit={handlePassword} onChange={() => setPasswordChanged(false)} noValidate>
         <h2 className="form-box-title">Contraseña</h2>
         <label className="field">
           Contraseña actual

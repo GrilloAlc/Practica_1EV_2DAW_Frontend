@@ -479,9 +479,17 @@
 
 .admin-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 4px 16px;
+}
+
+.admin-actions > * {
   white-space: nowrap;
+}
+
+.cell-email {
+  overflow-wrap: anywhere;
 }
 
 .admin-inactive td {
