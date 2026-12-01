@@ -5,7 +5,7 @@ import '../components/Skeleton.css';
 import { getProperties, getPropertiesPage } from '../api/properties';
 import { useAuth } from '../context/useAuth';
 import { formatNumber, formatPrice, isRentStatus } from '../utils/labels';
-import { coverPhoto, photoSrc, photoSrcSet } from '../utils/photos';
+import { coverPhoto, photoSrc, photoSrcSet, propertyPhotos } from '../utils/photos';
 import { PHONE, PHONE_HREF } from '../utils/company';
 import HeroCarousel from '../components/HeroCarousel';
 import SearchBar from '../components/SearchBar';
@@ -18,6 +18,13 @@ const PLACES = ['Madrid', 'Barcelona', 'Palma', 'Valencia', 'Sevilla', 'Marbella
 // Casas ya cargadas: al volver al inicio se pintan al momento
 let homeCache: { cover: Property[]; latest: Property[] } | null = null;
 let placesCache: { city: string; total: number }[] | null = null;
+
+// Las casas con galería completa (6 fotos o más) delante; el resto, después y en su orden
+function withFullGalleryFirst(list: Property[]) {
+  const full = list.filter((p) => propertyPhotos(p).length >= 6);
+  const rest = list.filter((p) => propertyPhotos(p).length < 6);
+  return [...full, ...rest];
+}
 
 function Home() {
   const { user } = useAuth();
@@ -43,13 +50,16 @@ function Home() {
   useEffect(() => {
     async function load() {
       try {
-        // En portada, las 5 casas en venta más caras. En "Recién llegadas", las 4 más nuevas que no estén en portada
+        // En portada, las 5 casas en venta más caras; en "Recién llegadas", las 4 más nuevas que no estén en portada.
+        // Primero las que tienen la galería completa (6 fotos o más, todas de la misma casa)
         const [expensive, newest] = await Promise.all([
-          getProperties({ status: 'En venta', orderBy: 'price', orden: 'desc', limit: 5 }),
-          getProperties({ orderBy: 'createdAt', orden: 'desc', limit: 9 }),
+          getProperties({ status: 'En venta', orderBy: 'price', orden: 'desc', limit: 50 }),
+          getProperties({ orderBy: 'createdAt', orden: 'desc', limit: 50 }),
         ]);
-        const coverIds = new Set(expensive.map((p) => p._id));
-        homeCache = { cover: expensive, latest: newest.filter((p) => !coverIds.has(p._id)).slice(0, 4) };
+        const coverHouses = withFullGalleryFirst(expensive).slice(0, 5);
+        const coverIds = new Set(coverHouses.map((p) => p._id));
+        const latestHouses = withFullGalleryFirst(newest.filter((p) => !coverIds.has(p._id))).slice(0, 4);
+        homeCache = { cover: coverHouses, latest: latestHouses };
         setCover(homeCache.cover);
         setLatest(homeCache.latest);
         setLoadFailed(false);

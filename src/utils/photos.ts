@@ -40,7 +40,7 @@ export function photoSrc(url: string, width = 1200) {
   if (!isUnsplash(url)) return url;
   const u = new URL(url);
   u.searchParams.set('w', String(width));
-  u.searchParams.set('q', '75');
+  u.searchParams.set('q', '60');
   u.searchParams.set('auto', 'format');
   u.searchParams.set('fit', 'crop');
   return u.toString();
