@@ -38,30 +38,57 @@ React 19, TypeScript, Vite y React Router. Las peticiones a la API se hacen con 
 ## Requisitos
 
 - Node.js 20.19 o superior y npm.
-- Conexión a Internet: por defecto se usa la API publicada en Render.
+- Para usar el backend publicado: conexión a Internet. Para el proyecto entero en local: el backend
+  (`Practica_1EV_2DAW_Backend`) y su base de datos (MongoDB local o la de Atlas).
 
-## Instalación y arranque en local
+En Windows, si PowerShell no deja ejecutar `npm` ("la ejecución de scripts está deshabilitada"), usa `npm.cmd`
+en su lugar: hace exactamente lo mismo.
+
+## Arranque en local
+
+### Solo el frontend, con el backend publicado en Render
 
 ```bash
 npm install
 npm run dev
 ```
 
-La web se abre en http://localhost:5173. Las peticiones a `/api` las reenvía Vite a la API publicada
-en Render (ver `vite.config.ts`). Para usar un backend arrancado en tu ordenador, crea un archivo `.env` con
-`BACKEND_URL=http://localhost:3000` (ver "Variables de entorno").
+La web se abre en http://localhost:5173 y las peticiones a `/api` van a la API de Render. Esa API se duerme
+si nadie la usa: la primera petición puede tardar unos 30 segundos.
 
-La API de Render se duerme si nadie la usa: la primera petición puede tardar unos 30 segundos.
+### El proyecto entero en local (por ejemplo, en clase)
+
+1. **Backend**, en la carpeta `Practica_1EV_2DAW_Backend`:
+   - `npm install`
+   - Un archivo `.env` con `PORT="3000"`, `JWT_SECRET` (cualquier texto largo) y `MONGO_URL_ATLAS` con la base
+     de datos: la de Atlas (ya tiene las casas y los usuarios) o `mongodb://127.0.0.1:27017/RSA_DB` para un
+     MongoDB instalado en el ordenador.
+   - `node index.js`. Tiene que decir "App iniciada en puerto 3000" y "Base de datos conectada".
+     La documentación de la API queda en http://localhost:3000/api-docs.
+2. **Frontend**, en esta carpeta:
+   ```bash
+   npm install
+   npm run dev:local
+   ```
+   La web se abre en http://localhost:5173 y las peticiones a `/api` van al backend de este ordenador
+   (http://localhost:3000). No hace falta ningún `.env` en el frontend.
+3. **Solo si la base de datos está vacía** (MongoDB local recién instalado):
+   - Crea una cuenta desde la web (siempre se crea como cliente).
+   - Hazla administradora en MongoDB:
+     `mongosh RSA_DB --eval 'db.users.updateOne({ email: "tu@correo.com" }, { $set: { role: "ADMIN" } })'`
+   - Sube las 500 casas con esa cuenta: `npm run subir-casas:local`
 
 Otros comandos:
 
 | Comando | Qué hace |
 |---|---|
+| `npm run dev:local` | Como `npm run dev`, pero con el backend de este ordenador (http://localhost:3000). |
 | `npm run build` | Comprueba los tipos y genera la web lista para publicar en `dist/`. |
 | `npm run preview` | Sirve la versión de `dist/` para probarla. |
 | `npm run lint` | Revisa el código con ESLint. |
 | `npm run generar-casas` | Crea `scripts/casas.json` con 500 casas (ver "Casas de demostración"). |
-| `npm run subir-casas` | Sube `scripts/casas.json` al backend con la cuenta de un administrador. |
+| `npm run subir-casas` | Sube `scripts/casas.json` al backend de Render con la cuenta de un administrador. |
+| `npm run subir-casas:local` | Lo mismo, al backend de este ordenador. |
 
 ## Casas de demostración
 
@@ -88,15 +115,12 @@ En `casas.json` van en un solo texto separadas por espacios, y el script las rep
 No hace falta ninguna. La web llama siempre a `/api` en su propio dominio, y ese `/api` lo reenvían al
 backend Vite (en local) y `vercel.json` (en Vercel). Así no hay problemas de CORS.
 
-Para usar en local un backend arrancado en tu ordenador, crea un archivo `.env` en esta carpeta (git lo ignora):
-
-```
-BACKEND_URL=http://localhost:3000
-```
+Solo si el backend local usa otro puerto o está en otro ordenador, crea un archivo `.env` en esta carpeta
+(git lo ignora) con su dirección, por ejemplo `BACKEND_URL=http://192.168.1.20:3000`.
 
 | Variable | Para qué sirve |
 |---|---|
-| `BACKEND_URL` | Opcional, solo en local (`npm run dev` y `npm run preview`). A qué backend reenvía Vite `/api`. Sin ella, al publicado en Render. |
+| `BACKEND_URL` | Opcional, solo en local. A qué backend reenvía Vite `/api`. Sin ella: Render con `npm run dev`, http://localhost:3000 con `npm run dev:local`. |
 
 No hay claves ni contraseñas en el frontend: el token de sesión lo da el backend al iniciar sesión.
 

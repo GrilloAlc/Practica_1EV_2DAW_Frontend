@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:local": "vite --mode backend-local",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "generar-casas": "node scripts/generar-casas.mjs",
-    "subir-casas": "node scripts/subir-casas.mjs"
+    "subir-casas": "node scripts/subir-casas.mjs",
+    "subir-casas:local": "node scripts/subir-casas.mjs --api http://localhost:3000/api"
   },
   "dependencies": {
     "react": "^19.3.1",
