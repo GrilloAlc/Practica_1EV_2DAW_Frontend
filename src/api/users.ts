@@ -1,4 +1,4 @@
-import { api, ApiError, getErrorStatus } from './client';
+import { api } from './client';
 import type { Page, User } from '../types';
 
 interface UserFilters {
@@ -16,14 +16,6 @@ interface UserFilters {
 // Escapa los caracteres especiales: el backend busca con una expresión regular y "(" o "+" darían un error 500
 function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// El backend responde 500 sin decir el motivo cuando el correo o el nombre ya están en otra cuenta
-function duplicateNameOrEmailError(err: unknown, action: string) {
-  if (getErrorStatus(err) === 500) {
-    return new ApiError(`No se ha podido ${action}. Puede que ese correo o ese nombre ya los use otra cuenta.`, 500);
-  }
-  return err;
 }
 
 // GET /api/users (ADMIN) → { data, pagesData }, máximo 50 por página
@@ -55,26 +47,17 @@ interface NewUser {
 }
 
 // POST /api/users (ADMIN): crea una cuenta con el rol que se elija (agentes y otros administradores).
-// El backend responde con un texto, no con el usuario
+// 409 si el correo o el nombre ya existen. El backend responde con un texto, no con el usuario
 export async function createUser(data: NewUser): Promise<void> {
-  try {
-    await api.post('/users', { ...data, isActive: true });
-  } catch (err) {
-    throw duplicateNameOrEmailError(err, 'crear la cuenta');
-  }
+  await api.post('/users', { ...data, isActive: true });
 }
 
-// PUT /api/users/:id (ADMIN) → { name, phone }. El correo y el rol no se cambian aquí
+// PUT /api/users/:id (ADMIN) → { name, phone }. El correo y el rol no se cambian aquí. 409 si el nombre ya existe
 export async function updateUser(id: string, data: { name: string; phone: string }): Promise<User> {
-  try {
-    return await api.put('/users/' + id, data);
-  } catch (err) {
-    throw duplicateNameOrEmailError(err, 'guardar los cambios');
-  }
+  return api.put('/users/' + id, data);
 }
 
-// PUT /api/users/:id/password (ADMIN) → { password }. Solo el administrador puede cambiar contraseñas,
-// también la suya (con su propio id): el backend no tiene ruta para que cada usuario cambie la suya
+// PUT /api/users/:id/password (ADMIN) → { password }: el administrador pone una contraseña nueva a otra cuenta
 export async function setUserPassword(id: string, password: string): Promise<void> {
   await api.put('/users/' + id + '/password', { password });
 }
@@ -87,17 +70,9 @@ export async function getAllUsers(params: Omit<UserFilters, 'page' | 'limit'> = 
   return [...first.data, ...rest.flat()];
 }
 
-// PUT /api/users/me → { name, phone }
+// PUT /api/users/me → { name, phone }. 409 si el nombre ya lo usa otra persona
 export async function updateMe(data: { name: string; phone: string }): Promise<User> {
-  try {
-    return await api.put('/users/me', data);
-  } catch (err) {
-    // El nombre es único en el backend: si ya lo usa otra persona responde 500 sin decir el motivo
-    if (getErrorStatus(err) === 500) {
-      throw new ApiError('No se han podido guardar los cambios. Puede que ese nombre ya lo use otra persona.', 500);
-    }
-    throw err;
-  }
+  return api.put('/users/me', data);
 }
 
 // PUT /api/users/me/password → { currentPassword, newPassword }: cada usuario cambia la suya.
