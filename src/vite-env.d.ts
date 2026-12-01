@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-// Variables de entorno del frontend (ver .env.example)
+// Variables de entorno del frontend (ver "Variables de entorno" en el README)
 interface ImportMetaEnv {
   readonly VITE_API_URL?: string;
 }
