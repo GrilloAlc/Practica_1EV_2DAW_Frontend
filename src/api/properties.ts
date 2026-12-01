@@ -1,7 +1,7 @@
 import { api } from './client';
 import type { Page, Property } from '../types';
 
-// Filtros que acepta GET /api/properties (ver DOCUMENTACION_API_FRONTEND.md)
+// Filtros que acepta GET /api/properties (los mismos que lee getAll en controller/property_controller.js del backend)
 export interface PropertyFilters {
   status?: string;
   type?: string;
