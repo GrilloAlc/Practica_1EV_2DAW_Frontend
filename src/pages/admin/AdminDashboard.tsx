@@ -11,30 +11,12 @@ import { TableSkeleton } from '../../components/Skeleton';
 
 // Con menos casos que estos, un porcentaje engaña ("83 %" de 6 tickets): solo se enseña la cifra
 const MIN_FOR_PERCENT = 20;
-// Semanas que enseña el gráfico de tendencia
-const TREND_WEEKS = 8;
 
 // "2026-11-05" de una fecha, en hora local
 function toDay(date: Date) {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${m}-${d}`;
-}
-
-// Las últimas semanas, de lunes a domingo, la actual la última
-function lastWeeks(count: number) {
-  const monday = new Date();
-  monday.setHours(0, 0, 0, 0);
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-  const weeks = [];
-  for (let i = count - 1; i >= 0; i--) {
-    const start = new Date(monday);
-    start.setDate(monday.getDate() - i * 7);
-    const end = new Date(start);
-    end.setDate(start.getDate() + 6);
-    weeks.push({ from: toDay(start), to: toDay(end) });
-  }
-  return weeks;
 }
 
 // Descarga un CSV (con ; como separador, el que abre bien Excel en español)
@@ -66,8 +48,6 @@ function AdminDashboard() {
   const [userStats, setUserStats] = useState<UserStats | null>(null);
   const [error, setError] = useState('');
   const [rangeError, setRangeError] = useState('');
-  // Tickets nuevos de cada una de las últimas semanas (null mientras llegan)
-  const [trend, setTrend] = useState<{ from: string; to: string; total: number }[] | null>(null);
 
   // Lo que espera agente o reapertura no depende de las fechas: se pide una vez
   useEffect(() => {
@@ -117,23 +97,6 @@ function AdminDashboard() {
     };
   }, [from, to, agentId]);
 
-  // Tendencia: una petición a /stats/tickets por semana (con el agente elegido, si hay)
-  useEffect(() => {
-    let current = true;
-    const weeks = lastWeeks(TREND_WEEKS);
-    Promise.all(weeks.map((w) => getTicketStats({ from: w.from, to: w.to, agentId: agentId || undefined }))).then(
-      (results) => {
-        if (current) setTrend(weeks.map((w, i) => ({ ...w, total: results[i].total })));
-      },
-      () => {
-        if (current) setTrend([]);
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [agentId]);
-
   // Atajos de fechas: los últimos días hasta hoy, o desde el 1 de enero
   function showLastDays(days: number) {
     const start = new Date();
@@ -150,7 +113,6 @@ function AdminDashboard() {
     const rows: (string | number)[][] = [['Bloque', 'Dato', 'Valor']];
     for (const b of statusBars) rows.push(['Tickets por estado', b.label, b.value]);
     for (const b of agentBars) rows.push(['Tickets por agente', b.label, b.value]);
-    for (const w of trend || []) rows.push(['Tickets nuevos por semana', `${formatDay(w.from)} - ${formatDay(w.to)}`, w.total]);
     for (const b of propertyBars) rows.push(['Casas', b.label, b.value]);
     for (const b of userBars) rows.push(['Usuarios', b.label, b.value]);
     downloadCsv(`resumen-catahome-${toDay(new Date())}.csv`, rows);
@@ -212,16 +174,6 @@ function AdminDashboard() {
         { label: 'Administradores', value: roleTotal('ADMIN'), to: '/admin/usuarios?rol=ADMIN' },
       ]
     : [];
-
-  // Esta semana frente a la anterior (las dos últimas de la tendencia)
-  const thisWeek = trend && trend.length >= 2 ? trend[trend.length - 1].total : null;
-  const lastWeek = trend && trend.length >= 2 ? trend[trend.length - 2].total : null;
-  let weekComparison = '';
-  if (thisWeek !== null && lastWeek !== null) {
-    const diff = thisWeek - lastWeek;
-    weekComparison = diff === 0 ? 'Igual que la semana pasada' : `${formatNumber(Math.abs(diff))} ${diff > 0 ? 'más' : 'menos'} que la semana pasada`;
-  }
-  const trendMax = Math.max(1, ...(trend || []).map((w) => w.total));
 
   return (
     <main className="page admin-dashboard">
@@ -297,34 +249,6 @@ function AdminDashboard() {
           <div className="admin-grid">
             {/* Columna principal: lo que hay que hacer hoy */}
             <div className="admin-col">
-              <section className="admin-panel" aria-labelledby="admin-trend-title">
-                <div className="admin-panel-head">
-                  <h2 id="admin-trend-title">Tickets nuevos por semana</h2>
-                  {thisWeek !== null && (
-                    <p className="admin-trend-now">
-                      <strong>{formatNumber(thisWeek)}</strong> esta semana · {weekComparison}
-                    </p>
-                  )}
-                </div>
-                {trend === null ? (
-                  <TableSkeleton rows={2} />
-                ) : trend.length === 0 ? (
-                  <p className="admin-panel-foot">No se ha podido cargar la tendencia.</p>
-                ) : (
-                  <ul className="admin-trend" aria-label={`Tickets nuevos en las últimas ${TREND_WEEKS} semanas`}>
-                    {trend.map((w, i) => (
-                      <li key={w.from} className={i === trend.length - 1 ? 'is-current' : undefined} tabIndex={0} aria-label={`Semana del ${formatDay(w.from)}: ${formatNumber(w.total)} tickets`}>
-                        <span className="admin-trend-value">{formatNumber(w.total)}</span>
-                        <span className="admin-trend-track" aria-hidden="true">
-                          <span className="admin-trend-bar" style={{ height: `${(w.total / trendMax) * 100}%` }} />
-                        </span>
-                        <span className="admin-trend-label" aria-hidden="true">{formatDay(w.from).slice(0, -5)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
               <section className="admin-panel" aria-labelledby="admin-status-title">
                 <div className="admin-panel-head">
                   <h2 id="admin-status-title">Tickets por estado</h2>
