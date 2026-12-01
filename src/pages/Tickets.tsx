@@ -12,11 +12,13 @@ import { TableSkeleton } from '../components/Skeleton';
 
 const PER_PAGE = 20;
 
-// Orden de la lista del agente y del admin (sortBy=prioridad en GET /tickets).
-// El cliente no ve la prioridad de sus consultas: su lista va en el orden del backend
-const SORTS: Record<string, Pick<TicketFilters, 'sortBy' | 'order'>> = {
-  'prioridad-alta': { sortBy: 'prioridad', order: 'desc' },
-  'prioridad-baja': { sortBy: 'prioridad', order: 'asc' },
+// Órdenes de la lista (GET /tickets): con sortBy=prioridad por prioridad; sin sortBy, por fecha.
+// El cliente no ve la prioridad de sus consultas, así que solo puede ordenarlas por fecha
+const SORTS: Record<string, { label: string; staffOnly?: boolean } & Pick<TicketFilters, 'sortBy' | 'order'>> = {
+  'prioridad-alta': { label: 'Prioridad alta primero', staffOnly: true, sortBy: 'prioridad', order: 'desc' },
+  'prioridad-baja': { label: 'Prioridad baja primero', staffOnly: true, sortBy: 'prioridad', order: 'asc' },
+  recientes: { label: 'Más recientes primero', order: 'desc' },
+  antiguos: { label: 'Más antiguos primero', order: 'asc' },
 };
 
 // Lista compartida por cliente, agente y admin. Las columnas cambian según el rol.
@@ -37,7 +39,10 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
   const agentName = isAdmin ? searchParams.get('agente') || '' : '';
   // Solo admin: los resueltos cuyo cliente ha pedido reabrir
   const reopenOnly = isAdmin && searchParams.get('reabrir') === '1';
-  const sort = SORTS[searchParams.get('orden') || ''] ? searchParams.get('orden')! : 'prioridad-alta';
+  // Por defecto, el agente y el admin ven primero lo urgente; el cliente, lo último que ha escrito
+  const defaultSort = isCustomer ? 'recientes' : 'prioridad-alta';
+  const askedSort = searchParams.get('orden') || '';
+  const sort = SORTS[askedSort] && !(isCustomer && SORTS[askedSort].staffOnly) ? askedSort : defaultSort;
   const search = searchParams.get('q') || '';
   const page = Math.max(1, Math.floor(Number(searchParams.get('pagina'))) || 1);
   const key = [status, priority, category, customerName, agentName, reopenOnly, sort, page].join('|');
@@ -70,7 +75,8 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
       agentName: agentName && agentName !== 'sin-asignar' ? agentName : undefined,
       unassigned: agentName === 'sin-asignar',
       reopenRequested: reopenOnly,
-      ...(isCustomer ? {} : SORTS[sort]),
+      sortBy: SORTS[sort].sortBy,
+      order: SORTS[sort].order,
       page,
       limit: PER_PAGE,
     }).then(
@@ -219,12 +225,11 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                 {chips.length > 0 && <span className="ticket-tools-count">{chips.length}</span>}
               </button>
             )}
-            {!isCustomer && (
-              <select className="table-search ticket-tools-select ticket-tools-sort" aria-label="Ordenar" value={sort} onChange={(e) => changeUrl({ orden: e.target.value === 'prioridad-alta' ? '' : e.target.value })}>
-                <option value="prioridad-alta">Prioridad alta primero</option>
-                <option value="prioridad-baja">Prioridad baja primero</option>
-              </select>
-            )}
+            <select className="table-search ticket-tools-select ticket-tools-sort" aria-label="Ordenar" value={sort} onChange={(e) => changeUrl({ orden: e.target.value === defaultSort ? '' : e.target.value })}>
+              {Object.entries(SORTS)
+                .filter(([, option]) => !(isCustomer && option.staffOnly))
+                .map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}
+            </select>
           </div>
 
           {/* Filtros plegados (agente y admin) */}

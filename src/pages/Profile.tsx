@@ -2,11 +2,10 @@ import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import { updateMe } from '../api/users';
+import { changeMyPassword, passwordProblem, updateMe } from '../api/users';
 import { getErrorMessage } from '../api/client';
 import { roleLabels } from '../utils/labels';
 import { homeForRole } from '../utils/redirect';
-import { PasswordDialog } from './admin/AdminUsers';
 import './Profile.css';
 
 function Profile() {
@@ -23,7 +22,12 @@ function Profile() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [changingPassword, setChangingPassword] = useState(false);
+  // Cambiar la contraseña
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [repeatPassword, setRepeatPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSaving, setPasswordSaving] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
 
   const changed = name.trim() !== user!.name || phone.trim() !== (user!.phone || '');
@@ -51,6 +55,33 @@ function Profile() {
       setError(getErrorMessage(err));
     }
     setSaving(false);
+  }
+
+  // PUT /users/me/password: el backend comprueba que la actual es correcta
+  async function handlePassword(e: SyntheticEvent) {
+    e.preventDefault();
+    if (passwordSaving) return;
+    if (!currentPassword) {
+      setPasswordError('Escribe tu contraseña actual.');
+      return;
+    }
+    const problem = passwordProblem(newPassword, repeatPassword);
+    if (problem) {
+      setPasswordError(problem);
+      return;
+    }
+    setPasswordSaving(true);
+    try {
+      await changeMyPassword(currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      setRepeatPassword('');
+      setPasswordChanged(true);
+      setPasswordError('');
+    } catch (err) {
+      setPasswordError(getErrorMessage(err));
+    }
+    setPasswordSaving(false);
   }
 
   return (
@@ -89,36 +120,27 @@ function Profile() {
         </div>
       </form>
 
-      {/* Contraseña: el backend solo deja cambiarla al administrador (PUT /users/:id/password).
-          Clientes y agentes la piden por una consulta o al administrador */}
-      <section className="profile-session" aria-labelledby="profile-password-title">
-        <h2 id="profile-password-title" className="form-box-title">Contraseña</h2>
-        {user!.role === 'ADMIN' ? (
-          <>
-            <p>Puedes cambiar tu contraseña cuando quieras. La sesión actual sigue abierta.</p>
-            {passwordChanged && <p className="form-ok" role="status">Contraseña cambiada</p>}
-            <button type="button" className="btn btn-outline" onClick={() => setChangingPassword(true)}>Cambiar la contraseña</button>
-            {changingPassword && (
-              <PasswordDialog
-                user={user!}
-                own
-                onClose={() => setChangingPassword(false)}
-                onDone={() => {
-                  setChangingPassword(false);
-                  setPasswordChanged(true);
-                }}
-              />
-            )}
-          </>
-        ) : user!.role === 'CLIENTE' ? (
-          <p>
-            Por seguridad, la contraseña la cambia nuestro equipo.{' '}
-            <Link to="/mis-tickets/nuevo?categoria=CUENTA&asunto=Cambiar%20mi%20contrase%C3%B1a">Pídelo con una consulta</Link> y te responderemos por escrito.
-          </p>
-        ) : (
-          <p>Si necesitas cambiar tu contraseña, pídeselo a un administrador.</p>
-        )}
-      </section>
+      <form className="form-box" onSubmit={handlePassword} onChange={() => setPasswordChanged(false)} noValidate>
+        <h2 className="form-box-title">Contraseña</h2>
+        <label className="field">
+          Contraseña actual
+          <input type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+        </label>
+        <label className="field">
+          Contraseña nueva
+          <input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} aria-describedby="password-help" />
+          <span id="password-help" className="field-help">Al menos 8 caracteres.</span>
+        </label>
+        <label className="field">
+          Repite la contraseña nueva
+          <input type="password" autoComplete="new-password" value={repeatPassword} onChange={(e) => setRepeatPassword(e.target.value)} />
+        </label>
+        {passwordError && <p className="field-error" role="alert">{passwordError}</p>}
+        <div className="form-actions">
+          <button type="submit" className="btn" disabled={passwordSaving}>{passwordSaving ? 'Guardando…' : 'Cambiar la contraseña'}</button>
+          {passwordChanged && <p className="form-ok" role="status">Contraseña cambiada. La sesión sigue abierta.</p>}
+        </div>
+      </form>
 
       {/* En el teléfono "Salir" no cabe en el menú: está aquí (y también en el ordenador) */}
       <section className="profile-session" aria-labelledby="profile-session-title">

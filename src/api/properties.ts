@@ -14,6 +14,8 @@ export interface PropertyFilters {
   // Coinciden exactos con la dirección guardada (provincia como sale del código postal)
   province?: string;
   postalCode?: string;
+  // Solo cuenta con sesión de ADMIN: 'true' activas, 'false' desactivadas, '' todas
+  isActive?: 'true' | 'false' | '';
   orderBy?: 'createdAt' | 'price' | 'area';
   orden?: 'asc' | 'desc';
   page?: number;
@@ -23,11 +25,12 @@ export interface PropertyFilters {
 // Se piden 50 por página, el máximo que permite el backend (si se pide más, él mismo lo deja en 50)
 export const PROPERTIES_PER_PAGE = 50;
 
-// GET /api/properties → { data, pagesData }. Solo devuelve las casas activas
+// GET /api/properties → { data, pagesData }. Al ADMIN el backend le da también las desactivadas: por eso la web
+// pública pide siempre isActive=true y solo el panel elige otra cosa
 export async function getPropertiesPage(filters: PropertyFilters = {}): Promise<Page<Property>> {
   const limit = filters.limit || PROPERTIES_PER_PAGE;
-
-  return api.get('/properties', { ...filters, limit });
+  const isActive = filters.isActive ?? 'true';
+  return api.get('/properties', { ...filters, isActive, limit });
 }
 
 // Solo la lista de casas
@@ -35,8 +38,8 @@ export async function getProperties(filters: PropertyFilters = {}): Promise<Prop
   return (await getPropertiesPage(filters)).data;
 }
 
-// GET /api/properties/:id. 404 si no existe o está desactivada. La usa también el formulario de edición
-// del admin: el backend no tiene ruta para las desactivadas, así que se reactivan antes de editarlas
+// GET /api/properties/:id. 404 si no existe o, salvo para el ADMIN, si está desactivada.
+// La usa también el formulario de edición del panel
 export async function getProperty(id: string): Promise<Property> {
   return api.get('/properties/' + encodeURIComponent(id));
 }

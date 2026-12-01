@@ -100,7 +100,13 @@ export async function updateMe(data: { name: string; phone: string }): Promise<U
   }
 }
 
-// Reglas de contraseña del frontend (las mismas que el registro): el backend no comprueba nada
+// PUT /api/users/me/password → { currentPassword, newPassword }: cada usuario cambia la suya.
+// 401 si la actual no es correcta, 400 si la nueva tiene menos de 8 caracteres
+export async function changeMyPassword(currentPassword: string, newPassword: string): Promise<void> {
+  await api.put('/users/me/password', { currentPassword, newPassword });
+}
+
+// Reglas de contraseña del frontend (las mismas que el registro)
 export function passwordProblem(password: string, repeat: string) {
   if (password.length < 8) return 'La contraseña tiene que tener al menos 8 caracteres.';
   if (password !== repeat) return 'Las dos contraseñas no coinciden.';

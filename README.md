@@ -18,12 +18,13 @@ Web de una inmobiliaria de casas en venta y alquiler, con zona de clientes y sis
   llegadas), buscar casas por operación, tipo, ciudad y precio, ver la ficha de cada casa (galería de
   fotos a pantalla completa, datos, calculadora de hipoteca, mapa de la zona y casas parecidas), leer
   "Nosotros" y las preguntas frecuentes, y crear una cuenta (siempre de cliente).
-- **Cliente:** editar su perfil; abrir consultas sobre una casa o pedir una visita; ver sus consultas
+- **Todos los usuarios:** editar su perfil y cambiar su contraseña.
+- **Cliente:** abrir consultas sobre una casa o pedir una visita; ver sus consultas
   filtradas por estado; responder; pedir que se reabra una consulta resuelta o confirmar su cierre.
 - **Agente:** ver las consultas que tiene asignadas, responder y cambiar su estado y prioridad.
 - **Administrador:** ver todas las consultas y filtrarlas por estado, prioridad, cliente y agente;
   asignarlas y cerrarlas; ver el historial de cambios de estado; gestionar usuarios y roles; dar de
-  alta, editar y desactivar casas; ver el resumen con las métricas de consultas.
+  alta, editar, desactivar y reactivar casas; ver el resumen con las métricas de consultas.
 
 Los permisos los comprueba el backend. El frontend solo enseña a cada rol lo que puede usar y, si el
 backend deniega algo (por ejemplo, un cliente que abre la consulta de otro cambiando la URL), muestra
@@ -82,9 +83,9 @@ npm run subir-casas               # pide el correo y la contraseña de un ADMIN 
 - **Precios y textos:** precio del metro cuadrado de cada zona y frases escritas a mano que se combinan.
 - Si se corta a medias, se puede volver a lanzar: no sube dos veces la misma dirección.
 
-**Galería:** el backend guarda una sola foto por casa (`image`, texto). Para tener varias, `image` lleva
-las direcciones de todas las fotos separadas por espacios (la primera es la portada) y el frontend las
-separa (`src/utils/photos.ts`). Si el backend añade un campo `images: [String]`, el frontend lo usa.
+**Galería:** cada casa guarda la portada en `image` y todas sus fotos en `images` (la portada primero).
+En `casas.json` y `fotos-nuevas.json` van en un solo texto separadas por espacios, y el script las reparte en los
+dos campos al subirlas. `npm run subir-casas -- --actualizar-fotos` cambia las fotos de las casas ya publicadas.
 
 ## Variables de entorno
 
@@ -173,7 +174,7 @@ lo lee con `useAuth()`. `ProtectedRoute` lo usa para dejar pasar solo a quien ti
 | Propiedades | `/propiedades` | `getPropertiesPage` | `GET /properties` |
 | Ficha de la casa (`PropertyDetail`) | `/propiedades/:id` | `getProperty`, `getProperties` | `GET /properties/:id`, `GET /properties` |
 | Acceso (`Auth`) | `/acceso` | `login`, `register`, `getMe` (desde `AuthProvider`) | `POST /users/login`, `POST /users/register`, `GET /users/me` |
-| Perfil | `/perfil` | `updateMe` | `PUT /users/me` |
+| Perfil | `/perfil` | `updateMe`, `changeMyPassword` | `PUT /users/me`, `PUT /users/me/password` |
 | Lista de tickets (`Tickets`) | `/mis-tickets`, `/agente/tickets`, `/admin/tickets` | `getTicketsPage`, `getTicketOptions`, `getAllUsers`, `searchUsers` | `GET /tickets`, `GET /tickets/options`, `GET /users`, `GET /users/search` |
 | Nueva consulta (`NewTicket`) | `/mis-tickets/nuevo` | `createTicket`, `getTicketOptions`, `getProperty` | `POST /tickets`, `GET /tickets/options`, `GET /properties/:id` |
 | Ficha del ticket (`TicketDetail`) | `/…/tickets/:id` | `getTicket`, `addMessage`, `updateStatus`, `updatePriority`, `assignTicket`, `reopenTicket`, `denyReopen`, `getTicketOptions`, `getAllUsers` | `GET /tickets/:id`, `POST /ticket-messages`, `PUT /tickets/:id/status`, `/priority`, `/assign`, `POST /tickets/:id/reopen`, `PUT /tickets/:id/reopen-request/deny` |
@@ -192,7 +193,7 @@ backend responde 403 o 404, la página lo explica.
 - `labels.ts`: los textos de estados, prioridades, categorías y roles, y el formato de precios y fechas.
 - `places.ts`: las ciudades y provincias del buscador y la búsqueda de direcciones del formulario de casas.
   La lista de ciudades se podrá quitar cuando el backend tenga `GET /properties/cities` (ver `CAMBIOS_BACKEND.md`).
-- `photos.ts`: saca las fotos de una casa del campo `image` y pide a Unsplash cada foto al tamaño justo.
+- `photos.ts`: las fotos de una casa (`images`, o `image` si no hay lista) y cada foto al tamaño justo en Unsplash.
 - `company.ts`: teléfono, correo y datos legales de la empresa.
 - `redirect.ts`: a qué página se va después de iniciar sesión, según el rol.
 

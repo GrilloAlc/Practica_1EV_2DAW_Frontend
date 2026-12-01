@@ -406,7 +406,7 @@ function EditUserDialog({ user, onClose, onDone }: { user: User; onClose: () => 
 }
 
 // PUT /users/:id/password: contraseña nueva para otra persona (o para el propio admin, desde su perfil)
-export function PasswordDialog({ user, own, onClose, onDone }: { user: Pick<User, '_id' | 'name'>; own?: boolean; onClose: () => void; onDone: () => void }) {
+function PasswordDialog({ user, onClose, onDone }: { user: Pick<User, '_id' | 'name'>; onClose: () => void; onDone: () => void }) {
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
   const [busy, setBusy] = useState(false);
@@ -427,8 +427,8 @@ export function PasswordDialog({ user, own, onClose, onDone }: { user: Pick<User
 
   return (
     <FormDialog
-      title={own ? 'Cambiar tu contraseña' : `Contraseña de ${user.name}`}
-      intro={<p>{own ? 'La próxima vez que entres tendrás que usar la nueva.' : 'La contraseña actual deja de valer al momento. Comunica la nueva por un canal seguro.'}</p>}
+      title={`Contraseña de ${user.name}`}
+      intro={<p>La contraseña actual deja de valer al momento. Comunica la nueva por un canal seguro.</p>}
       submitLabel="Cambiar la contraseña"
       busy={busy}
       error={error}

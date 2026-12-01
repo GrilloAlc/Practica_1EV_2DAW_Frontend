@@ -85,9 +85,7 @@ function PropertyForm({ id }: { id?: string }) {
       (err) => {
         if (!current) return;
         setLoadError(
-          getErrorStatus(err) === 404
-            ? 'Esta casa no existe o está desactivada. Las desactivadas no se pueden editar: actívala desde la lista y vuelve a intentarlo.'
-            : getErrorMessage(err),
+          getErrorStatus(err) === 404 ? 'Esta casa no existe.' : getErrorMessage(err),
         );
         setLoading(false);
       },

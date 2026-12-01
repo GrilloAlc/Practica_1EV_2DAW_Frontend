@@ -68,7 +68,8 @@ async function request(method: string, url: string, body?: unknown): Promise<any
   if (!res.ok) {
     // Token caducado (dura 2 horas): se borra la sesión y se recarga la misma página, ya sin sesión.
     // Si era una página pública se ve normal; si era privada, ProtectedRoute manda a /acceso, que explica por qué
-    if (res.status === 401 && token) {
+    // (salvo al cambiar la propia contraseña: ahí un 401 solo quiere decir que la actual no es correcta)
+    if (res.status === 401 && token && url !== '/users/me/password') {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       sessionStorage.setItem(SESSION_EXPIRED_FLAG, 'si');

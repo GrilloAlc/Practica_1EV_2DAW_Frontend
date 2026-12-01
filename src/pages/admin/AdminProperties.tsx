@@ -12,15 +12,15 @@ import type { Page, Property } from '../../types';
 
 const PER_PAGE = 50;
 
-// Casas del catálogo para el admin. El backend solo lista las activas (50 por página) y filtra por estado,
-// tipo y ciudad. Las que se desactivan aquí se quedan en la lista hasta recargar, para poder reactivarlas.
+// Casas del catálogo para el admin: activas y desactivadas (50 por página), con filtros de visibilidad,
+// estado, tipo y ciudad que aplica el backend
 function AdminProperties() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [result, setResult] = useState<{ key: string; page: Page<Property> } | null>(null);
-  const [deactivated, setDeactivated] = useState<Property[]>([]);
-  // Estados cambiados desde la lista (vendida, reservada…), para no tener que volver a pedirla
+  // Cambios hechos desde la lista (estado y activa o no), para no tener que volver a pedirla
   const [statusChanges, setStatusChanges] = useState<Record<string, string>>({});
+  const [activeChanges, setActiveChanges] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -33,6 +33,8 @@ function AdminProperties() {
   const key = searchParams.toString();
   const status = searchParams.get('estado') || '';
   const type = searchParams.get('tipo') || '';
+  // Visibilidad: '' todas, 'true' publicadas, 'false' desactivadas
+  const visibility = searchParams.get('visibles') || '';
   const page = Math.max(1, Math.floor(Number(searchParams.get('pagina'))) || 1);
 
   useEffect(() => {
@@ -41,6 +43,7 @@ function AdminProperties() {
       status: searchParams.get('estado') || undefined,
       type: searchParams.get('tipo') || undefined,
       city: searchParams.get('ciudad') || undefined,
+      isActive: (searchParams.get('visibles') || '') as '' | 'true' | 'false',
       page: Math.max(1, Math.floor(Number(searchParams.get('pagina'))) || 1),
       limit: PER_PAGE,
     }).then(
@@ -75,7 +78,7 @@ function AdminProperties() {
     }
     setQuestion({
       title: '¿Dejar de publicar esta casa?',
-      message: `«${property.title}» dejará de verse en la web y en esta lista. Podrás deshacerlo justo después.`,
+      message: `«${property.title}» dejará de verse en la web. Podrás volver a activarla desde esta lista.`,
       confirmLabel: 'Desactivar',
       danger: true,
       onConfirm: () => saveActive(property, active),
@@ -88,11 +91,10 @@ function AdminProperties() {
     try {
       if (active) {
         await deactivateProperty(property._id);
-        setDeactivated((list) => [{ ...property, isActive: false }, ...list.filter((p) => p._id !== property._id)]);
       } else {
         await reactivateProperty(property._id);
-        setDeactivated((list) => list.filter((p) => p._id !== property._id));
       }
+      setActiveChanges((c) => ({ ...c, [property._id]: !active }));
       setError('');
     } catch (err) {
       setError(getErrorMessage(err));
@@ -127,10 +129,11 @@ function AdminProperties() {
   }
 
   const loading = result?.key !== key && !error;
-  const deactivatedIds = new Set(deactivated.map((p) => p._id));
-  const list = (result?.page.data || [])
-    .filter((p) => !deactivatedIds.has(p._id))
-    .map((p) => (statusChanges[p._id] ? { ...p, status: statusChanges[p._id] } : p));
+  const list = (result?.page.data || []).map((p) => ({
+    ...p,
+    status: statusChanges[p._id] || p.status,
+    isActive: activeChanges[p._id] ?? p.isActive,
+  }));
   const total = result?.page.pagesData.total ?? 0;
   const totalPages = Math.max(1, result?.page.pagesData.totalPages || 1);
   const text = search.trim().toLowerCase();
@@ -143,7 +146,7 @@ function AdminProperties() {
         <div>
           <h1 className="page-title">Propiedades</h1>
           <p className="page-subtitle">
-            {result ? `${formatNumber(total)} casas publicadas${status || type || searchParams.get('ciudad') ? ' con estos filtros' : ''}.` : 'Catálogo de casas.'}
+            {result ? `${formatNumber(total)} casas${visibility || status || type || searchParams.get('ciudad') ? ' con estos filtros' : ''}.` : 'Catálogo de casas.'}
           </p>
         </div>
         <Link to="/admin/propiedades/nueva" className="btn">Añadir propiedad</Link>
@@ -153,19 +156,14 @@ function AdminProperties() {
       {error && <p className="field-error" role="alert">{error}</p>}
       {question && <ConfirmDialog question={question} onClose={() => setQuestion(null)} />}
 
-      {deactivated.length > 0 && (
-        <section className="admin-block" aria-labelledby="admin-deactivated-title">
-          <h2 id="admin-deactivated-title" className="admin-section-title admin-block-title">Desactivadas ahora</h2>
-          <p className="page-subtitle">Ya no se ven en la web. Si alguna ha sido un error, vuelve a activarla desde aquí.</p>
-          <div className="table-box">
-            <PropertyTable list={deactivated} busy={busy} onToggle={toggleActive} onStatus={changeStatus} />
-          </div>
-        </section>
-      )}
-
       <div className="table-box">
         <div className="table-tools">
           <div className="admin-filters">
+            <select aria-label="Filtrar por visibilidad" value={visibility} onChange={(e) => changeUrl({ visibles: e.target.value, pagina: '' })}>
+              <option value="">Activas y desactivadas</option>
+              <option value="true">Solo activas</option>
+              <option value="false">Solo desactivadas</option>
+            </select>
             <select aria-label="Filtrar por estado" value={status} onChange={(e) => changeUrl({ estado: e.target.value, pagina: '' })}>
               <option value="">Todos los estados</option>
               {PROPERTY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -248,7 +246,7 @@ function PropertyTable({ list, busy, onToggle, onStatus }: PropertyTableProps) {
             <td data-label="Visible"><span className={p.isActive ? 'status-badge status-on' : 'status-badge status-off'}>{p.isActive ? 'Activa' : 'Inactiva'}</span></td>
             <td data-label="Acciones">
               <div className="admin-actions">
-                {p.isActive && <Link to={`/admin/propiedades/${p._id}/editar`}>Editar</Link>}
+                <Link to={`/admin/propiedades/${p._id}/editar`}>Editar</Link>
                 <button className="link-button" disabled={busy === p._id} onClick={() => onToggle(p, p.isActive)}>
                   {busy === p._id ? 'Guardando…' : p.isActive ? 'Desactivar' : 'Activar'}
                 </button>

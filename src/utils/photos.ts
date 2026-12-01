@@ -12,18 +12,12 @@ export function typeImage(type: string) {
   return TYPE_IMAGES[type] || TYPE_IMAGES.Piso;
 }
 
-function isPhotoUrl(text: string) {
-  return text.startsWith('/') || /^https?:\/\/\S+$/.test(text);
-}
-
-// Todas las fotos de una casa, la portada primero.
-// El backend guarda un solo texto (image). Para tener galería, ese texto puede llevar varias direcciones
-// separadas por espacios o saltos de línea (es lo que sube scripts/subir-casas.mjs). Si algún día el backend
-// devuelve una lista (images), se usa esa. Sin fotos válidas, la del tipo de inmueble.
+// Todas las fotos de una casa, la portada primero. El backend guarda la portada en image y todas en images.
+// Sin fotos, la del tipo de inmueble
 export function propertyPhotos(property: Property): string[] {
-  const list = Array.isArray(property.images) && property.images.length > 0 ? property.images : (property.image || '').split(/\s+/);
-  const photos = [...new Set(list.map((p) => p.trim()).filter(isPhotoUrl))];
-  return photos.length > 0 ? photos : [typeImage(property.type)];
+  if (property.images && property.images.length > 0) return property.images;
+  if (property.image) return [property.image];
+  return [typeImage(property.type)];
 }
 
 export function coverPhoto(property: Property) {
