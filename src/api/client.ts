@@ -7,7 +7,8 @@ const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 const DEFAULT_ERROR = 'Ha ocurrido un error, inténtalo de nuevo.';
 
-// Marca para que la página de acceso explique que la sesión ha caducado
+// Marca para que la página de acceso explique que la sesión ha caducado. Guarda la página en la que se estaba,
+// para volver a ella después de entrar
 export const SESSION_EXPIRED_FLAG = 'sesion-caducada';
 
 // Error de la API con su código HTTP (403, 404…), para que cada página pueda explicar qué ha pasado.
@@ -66,14 +67,14 @@ async function request(method: string, url: string, body?: unknown): Promise<any
   }
 
   if (!res.ok) {
-    // Token caducado (dura 2 horas): se borra la sesión y se recarga la misma página, ya sin sesión.
-    // Si era una página pública se ve normal; si era privada, ProtectedRoute manda a /acceso, que explica por qué
+    // Token caducado o no válido (dura 2 horas): se borra la sesión y se va a la página de acceso para entrar
+    // otra vez y tener un token nuevo. Al entrar se vuelve a la página en la que se estaba.
     // (salvo al cambiar la propia contraseña: ahí un 401 solo quiere decir que la actual no es correcta)
     if (res.status === 401 && token && url !== '/users/me/password') {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      sessionStorage.setItem(SESSION_EXPIRED_FLAG, 'si');
-      window.location.reload();
+      sessionStorage.setItem(SESSION_EXPIRED_FLAG, window.location.pathname + window.location.search);
+      window.location.assign('/acceso');
     }
     let message = DEFAULT_ERROR;
     if (data && typeof data === 'object' && data.message) {
