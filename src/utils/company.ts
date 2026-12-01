@@ -1,5 +1,5 @@
-export const PHONE = '660 78 73 58';
-export const PHONE_HREF = 'tel:+34660787358';
+export const PHONE = '693 01 81 81';
+export const PHONE_HREF = 'tel:+34693018181';
 export const EMAIL = 'info@catahome.es';
 
 export const COMPANY = {
