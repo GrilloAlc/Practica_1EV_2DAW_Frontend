@@ -1,9 +1,9 @@
 // Todas las peticiones al backend pasan por aquí (api.get, api.post, api.put, api.delete).
 // Las funciones de cada endpoint están en api/auth.ts, api/properties.ts, api/tickets.ts, api/users.ts y api/stats.ts
 
-// Dirección de la API. Es /api: en local Vite la reenvía al backend de Render (vite.config.ts)
-// y en Vercel lo hace vercel.json. VITE_API_URL solo hace falta para llamar a otro servidor directamente
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+// Dirección de la API: /api en el mismo dominio. En local Vite la reenvía al backend (vite.config.ts)
+// y en Vercel lo hace vercel.json
+const API_URL = '/api';
 
 const DEFAULT_ERROR = 'Ha ocurrido un error, inténtalo de nuevo.';
 

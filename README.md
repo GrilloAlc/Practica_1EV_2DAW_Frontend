@@ -48,11 +48,8 @@ npm run dev
 ```
 
 La web se abre en http://localhost:5173. Las peticiones a `/api` las reenvía Vite a la API publicada
-en Render (ver `vite.config.ts`). Para usar un backend arrancado en tu ordenador:
-
-```bash
-BACKEND_URL=http://localhost:3000 npm run dev
-```
+en Render (ver `vite.config.ts`). Para usar un backend arrancado en tu ordenador, crea un archivo `.env` con
+`BACKEND_URL=http://localhost:3000` (ver "Variables de entorno").
 
 La API de Render se duerme si nadie la usa: la primera petición puede tardar unos 30 segundos.
 
@@ -91,10 +88,15 @@ En `casas.json` van en un solo texto separadas por espacios, y el script las rep
 No hace falta ninguna. La web llama siempre a `/api` en su propio dominio, y ese `/api` lo reenvían al
 backend Vite (en local) y `vercel.json` (en Vercel). Así no hay problemas de CORS.
 
-| Variable | Ejemplo | Para qué sirve |
-|---|---|---|
-| `VITE_API_URL` | `https://otra-api.ejemplo.com/api` | Opcional. Llamar a otra API directamente en vez de a `/api`; esa API tendría que permitir CORS. |
-| `BACKEND_URL` | `http://localhost:3000` | Opcional, solo en local. A qué backend reenvía Vite `/api`. |
+Para usar en local un backend arrancado en tu ordenador, crea un archivo `.env` en esta carpeta (git lo ignora):
+
+```
+BACKEND_URL=http://localhost:3000
+```
+
+| Variable | Para qué sirve |
+|---|---|
+| `BACKEND_URL` | Opcional, solo en local (`npm run dev` y `npm run preview`). A qué backend reenvía Vite `/api`. Sin ella, al publicado en Render. |
 
 No hay claves ni contraseñas en el frontend: el token de sesión lo da el backend al iniciar sesión.
 
