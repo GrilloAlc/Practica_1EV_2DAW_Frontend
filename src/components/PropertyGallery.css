@@ -1,4 +1,3 @@
-/* Galería de la ficha: mosaico a todo lo ancho en el ordenador y carrusel con el dedo en el móvil */
 
 .gallery {
   position: relative;
@@ -47,12 +46,10 @@
   grid-row: 1 / 3;
 }
 
-/* En el mosaico caben cinco; las demás se ven en el visor */
 .gallery-item:nth-child(n + 6) {
   display: none;
 }
 
-/* Con menos fotos, el mosaico se adapta */
 .gallery[data-count='1'] .gallery-grid {
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
@@ -152,7 +149,6 @@
   }
 }
 
-/* En el móvil la página tiene 16 px de margen: la galería llega justo hasta el borde */
 @media (max-width: 700px) {
   .gallery {
     margin: 0 -16px 32px;
@@ -163,7 +159,6 @@
   }
 }
 
-/* ---------- Visor a pantalla completa ---------- */
 
 .lightbox {
   width: 100vw;

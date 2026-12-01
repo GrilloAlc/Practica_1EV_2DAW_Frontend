@@ -17,23 +17,18 @@ import { DetailSkeleton } from '../components/Skeleton';
 
 function PropertyDetail() {
   const { id } = useParams();
-  // Una ficha nueva por cada casa: al pasar de una a otra no se quedan los datos de la anterior
   return <PropertyPage key={id} id={id!} />;
 }
 
 function PropertyPage({ id }: { id: string }) {
   const location = useLocation();
   const { user } = useAuth();
-  // Si se llega desde un anuncio, ya tenemos la casa: se pinta al instante y la foto
-  // hace la transición desde la tarjeta. Después se pide al servidor por si ha cambiado.
   const passed = (location.state as { property?: Property } | null)?.property;
   const [property, setProperty] = useState<Property | null>(passed && passed._id === id ? passed : null);
   const [error, setError] = useState<{ status: number | null; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [similar, setSimilar] = useState<Property[] | null>(null);
   const waiting = !property && !error;
-  // El backend (Render, plan gratuito) se duerme y la primera petición puede tardar ~30 s:
-  // si la carga pasa de 5 segundos se enseña un aviso en vez de un esqueleto que no avanza
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!(waiting)) return;
@@ -61,7 +56,6 @@ function PropertyPage({ id }: { id: string }) {
     };
   }, [id, attempt]);
 
-  // Otras casas de la misma ciudad, primero las del mismo tipo
   const city = property?.address.city;
   const type = property?.type;
   useEffect(() => {
@@ -82,8 +76,6 @@ function PropertyPage({ id }: { id: string }) {
     };
   }, [city, type, id]);
 
-  // 404: la casa no existe o se ha desactivado (aunque se tuviera del anuncio, ya no está publicada).
-  // Con un enlace mal copiado (id que no es de MongoDB) el backend responde 500: también es "no existe"
   if (error?.status === 404 || (error?.status === 500 && !/^[0-9a-f]{24}$/i.test(id))) {
     return (
       <main className="page">
@@ -131,7 +123,6 @@ function PropertyPage({ id }: { id: string }) {
   const sold = property.status === 'Vendida' || property.status === 'Alquilada';
   const reserved = property.status === 'Reservada';
   const pricePerM2 = property.area && !isRent ? Math.round(property.price / property.area) : null;
-  // Preguntar y pedir visita son consultas: solo para visitantes (entran como clientes) y clientes
   const canAsk = !user || user.role === 'CLIENTE';
   const isAdmin = user?.role === 'ADMIN';
   const subject = (text: string) => encodeURIComponent(text.slice(0, 200));
@@ -140,7 +131,6 @@ function PropertyPage({ id }: { id: string }) {
   const similarUrl = `/mis-tickets/nuevo?casa=${property._id}&asunto=${subject('Busco algo parecido a: ' + property.title)}`;
   const cityUrl = '/propiedades?city=' + encodeURIComponent(address.city);
   const coords = address.coordinates;
-  // Con coordenadas se marca el punto exacto; si no, se busca la dirección en OpenStreetMap
   const mapUrl = coords
     ? `https://www.openstreetmap.org/?mlat=${coords.lat}&mlon=${coords.lng}#map=17/${coords.lat}/${coords.lng}`
     : 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(`${address.street} ${address.number || ''}, ${address.city}`);
@@ -253,7 +243,6 @@ function PropertyPage({ id }: { id: string }) {
           </p>
         </aside>
 
-        {/* En el teléfono la caja de contacto queda al final: esta barra fija deja preguntar desde cualquier punto */}
         <div className="detail-bar">
           <p className="detail-bar-price">{formatPrice(property)}</p>
           <a href={PHONE_HREF} className="btn btn-outline detail-bar-call">Llamar</a>
@@ -279,7 +268,6 @@ function PropertyPage({ id }: { id: string }) {
   );
 }
 
-// Compartir la ficha: el menú del móvil si lo hay; si no, copia el enlace
 function ShareButton({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -294,7 +282,7 @@ function ShareButton({ title }: { title: string }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Se ha cancelado el menú de compartir o el navegador no deja copiar: no pasa nada
+      setCopied(false);
     }
   }
 

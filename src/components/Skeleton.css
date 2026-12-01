@@ -22,7 +22,6 @@
   gap: 6px;
 }
 
-/* Anuncio horizontal */
 .skeleton-card {
   display: grid;
   grid-template-columns: minmax(240px, 46%) 1fr;
@@ -42,7 +41,6 @@
   gap: 12px;
 }
 
-/* Ficha */
 .skeleton-detail-photo {
   height: min(56vh, 520px);
   min-height: 260px;
@@ -66,7 +64,6 @@
   margin: 16px 0;
 }
 
-/* Tabla */
 .skeleton-table {
   border-top: 1px solid var(--linea);
 }

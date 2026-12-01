@@ -4,7 +4,6 @@ import { useAuth } from '../context/useAuth';
 import { photoSrc, photoSrcSet } from '../utils/photos';
 import { EMAIL, PHONE, PHONE_HREF } from '../utils/company';
 
-// Las tres promesas del inicio, contadas como un manifiesto: qué significa cada una en la web
 const promises = [
   {
     title: 'Precio a la vista.',
@@ -58,7 +57,6 @@ function About() {
         </p>
       </section>
 
-      {/* La foto va después de las promesas para que no se vea al entrar, y aparece al llegar a ella */}
       <div className="about-photo">
         <img src={photoSrc('https://images.unsplash.com/photo-1493809842364-78817add7ffb', 1600)} srcSet={photoSrcSet('https://images.unsplash.com/photo-1493809842364-78817add7ffb')} alt="Salón con ventanales y luz de mañana" width={1600} height={900} sizes="100vw" />
       </div>

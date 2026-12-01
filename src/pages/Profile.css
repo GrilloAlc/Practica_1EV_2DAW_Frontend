@@ -30,7 +30,6 @@
   color: var(--pizarra);
 }
 
-/* Tus datos y Contraseña, uno al lado del otro en el ordenador. Cada bloque empieza con una raya de tinta */
 .profile-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
@@ -51,7 +50,6 @@
   margin-bottom: 28px;
 }
 
-/* Cerrar sesión, separado de los formularios */
 .profile-session {
   max-width: 720px;
   margin-top: 72px;

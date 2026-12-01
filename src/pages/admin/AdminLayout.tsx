@@ -4,13 +4,11 @@ import './Admin.css';
 import Logo from '../../components/Logo';
 import { useAuth } from '../../context/useAuth';
 
-// Panel de administración: menú lateral y, al lado, la página del panel que toque (<Outlet />)
 function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   function handleLogout() {
-    // flushSync: el cambio de página se aplica ya, antes de borrar la sesión
     navigate('/', { replace: true, flushSync: true });
     logout();
   }
@@ -23,7 +21,6 @@ function AdminLayout() {
           <Logo light />
         </Link>
         <p className="admin-sidebar-sub">Panel de administración</p>
-        {/* Tres grupos: el trabajo diario, el catálogo y las cuentas */}
         <nav className="admin-sidebar-links" aria-label="Administración">
           <p className="admin-sidebar-group">Atención</p>
           <NavLink to="/admin" end>Resumen</NavLink>

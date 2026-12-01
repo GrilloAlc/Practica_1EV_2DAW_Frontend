@@ -1,4 +1,3 @@
-/* Página no encontrada: texto a la izquierda y una foto grande a la derecha */
 
 .not-found {
   display: grid;
@@ -52,7 +51,6 @@
   }
 }
 
-/* Pantalla de error general: sin menú (puede que el fallo esté en él), solo el logo */
 .route-error {
   min-height: 100vh;
   padding-top: 28px;

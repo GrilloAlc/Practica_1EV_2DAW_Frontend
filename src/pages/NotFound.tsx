@@ -3,7 +3,6 @@ import './NotFound.css';
 import { PHONE, PHONE_HREF } from '../utils/company';
 import { typePhoto, photoSrc, photoSrcSet } from '../utils/photos';
 
-// Página para las direcciones que no existen (ruta "*" en App.tsx)
 function NotFound() {
   return (
     <main className="page not-found">

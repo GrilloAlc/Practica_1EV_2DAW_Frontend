@@ -10,7 +10,6 @@
   background: var(--niebla);
 }
 
-/* Las fotos se cambian con un fundido lento */
 .hero-carousel-slide {
   position: absolute;
   inset: 0;
@@ -37,7 +36,6 @@
   transform: scale(1);
 }
 
-/* Barra de progreso: una raya por casa, la actual se va llenando */
 .hero-carousel-progress {
   position: absolute;
   top: 20px;
@@ -139,9 +137,6 @@
   }
 }
 
-/* ---------- Solo la foto ----------
-   Arriba, un degradado de blanco que une la portada con la foto; abajo, una sombra suave
-   para que se lean la barra de progreso y los botones */
 .hero-carousel-slides::before,
 .hero-carousel-slides::after {
   content: '';
@@ -164,7 +159,6 @@
   background: linear-gradient(to top, rgba(38, 36, 31, 0.45) 0%, rgba(38, 36, 31, 0) 100%);
 }
 
-/* La barra de progreso, abajo a la izquierda */
 .hero-carousel-progress {
   top: auto;
   right: calc(var(--margen) + 170px);
@@ -172,7 +166,6 @@
   z-index: 2;
 }
 
-/* Los botones, abajo a la derecha, sobre la foto */
 .hero-carousel-controls {
   position: absolute;
   right: var(--margen);

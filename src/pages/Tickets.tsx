@@ -12,8 +12,6 @@ import { TableSkeleton } from '../components/Skeleton';
 
 const PER_PAGE = 20;
 
-// Órdenes de la lista (GET /tickets): con sortBy=prioridad por prioridad; sin sortBy, por fecha.
-// El cliente no ve la prioridad de sus consultas, así que solo puede ordenarlas por fecha
 const SORTS: Record<string, { label: string; staffOnly?: boolean } & Pick<TicketFilters, 'sortBy' | 'order'>> = {
   'prioridad-alta': { label: 'Prioridad alta primero', staffOnly: true, sortBy: 'prioridad', order: 'desc' },
   'prioridad-baja': { label: 'Prioridad baja primero', staffOnly: true, sortBy: 'prioridad', order: 'asc' },
@@ -21,15 +19,11 @@ const SORTS: Record<string, { label: string; staffOnly?: boolean } & Pick<Ticket
   antiguos: { label: 'Más antiguos primero', order: 'asc' },
 };
 
-// Lista compartida por cliente, agente y admin. Las columnas cambian según el rol.
-// Los filtros los aplica el backend y se guardan en la URL: al volver de una consulta siguen puestos.
-// La búsqueda por texto solo busca en la página cargada
 function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
   const { user } = useAuth();
   const isCustomer = user!.role === 'CLIENTE';
   const isAdmin = user!.role === 'ADMIN';
   const [searchParams, setSearchParams] = useSearchParams();
-  // Nombre de quien acaba de crear su cuenta (lo deja la pantalla de acceso)
   const welcome = (useLocation().state as { welcome?: string } | null)?.welcome;
 
   const status = searchParams.get('estado') || '';
@@ -37,9 +31,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
   const category = searchParams.get('categoria') || '';
   const customerName = isAdmin ? searchParams.get('cliente') || '' : '';
   const agentName = isAdmin ? searchParams.get('agente') || '' : '';
-  // Solo admin: los resueltos cuyo cliente ha pedido reabrir
   const reopenOnly = isAdmin && searchParams.get('reabrir') === '1';
-  // Por defecto, el agente y el admin ven primero lo urgente; el cliente, lo último que ha escrito
   const defaultSort = isCustomer ? 'recientes' : 'prioridad-alta';
   const askedSort = searchParams.get('orden') || '';
   const sort = SORTS[askedSort] && !(isCustomer && SORTS[askedSort].staffOnly) ? askedSort : defaultSort;
@@ -47,8 +39,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
   const page = Math.max(1, Math.floor(Number(searchParams.get('pagina'))) || 1);
   const key = [status, priority, category, customerName, agentName, reopenOnly, sort, page].join('|');
 
-  // Estados, prioridades y categorías: los da el backend (getTicketOptions).
-  // Mientras llegan, o si falla, se usan las listas de utils/labels.ts
   const [options, setOptions] = useState<TicketOptions>({ categories: TICKET_CATEGORIES, priorities: TICKET_PRIORITIES, statuses: TICKET_STATUSES });
   useEffect(() => {
     getTicketOptions()
@@ -59,12 +49,10 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
   const [error, setError] = useState<{ key: string; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [agents, setAgents] = useState<User[]>([]);
-  // Cliente: se escribe y se sugieren nombres con GET /users/search (el backend filtra por el nombre exacto)
   const [customerText, setCustomerText] = useState(customerName);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showMore, setShowMore] = useState(false);
 
-  // Se vuelve a pedir la lista cada vez que cambia un filtro o la página
   useEffect(() => {
     let current = true;
     getTicketsPage({
@@ -94,7 +82,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
     };
   }, [key, isCustomer, status, priority, category, customerName, agentName, reopenOnly, sort, page, attempt]);
 
-  // Agentes para el filtro del admin (todas las páginas: son pocos)
   useEffect(() => {
     if (!isAdmin) return;
     let current = true;
@@ -103,7 +90,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
         if (current) setAgents(a.sort((x, y) => x.name.localeCompare(y.name, 'es')));
       },
       () => {
-        // Sin la lista, el filtro de agente se queda vacío, pero la página funciona
       },
     );
     return () => {
@@ -111,7 +97,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
     };
   }, [isAdmin]);
 
-  // Sugerencias de clientes mientras se escribe (con una pausa corta para no pedir en cada tecla)
   useEffect(() => {
     if (!isAdmin || customerText.trim().length < 2 || customerText === customerName) return;
     let current = true;
@@ -131,7 +116,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
     };
   }, [isAdmin, customerText, customerName]);
 
-  // Cambia filtros de la URL. Al cambiar un filtro se vuelve a la primera página
   function updateFilters(values: Record<string, string>, keepPage = false) {
     const params = new URLSearchParams(searchParams);
     for (const k in values) {
@@ -155,7 +139,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
   }
   const filtering = Boolean(status || priority || category || customerName || agentName || reopenOnly || search);
 
-  // Filtros de "Más filtros" que están puestos, para enseñarlos como etiquetas que se quitan con un clic
   const chips: { key: string; label: string }[] = [];
   if (!isCustomer && priority) chips.push({ key: 'prioridad', label: `Prioridad: ${priorityLabels[Number(priority)]}` });
   if (category) chips.push({ key: 'categoria', label: `Categoría: ${categoryLabels[category] || category}` });
@@ -193,7 +176,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
 
       <div className="table-box">
         <div className="table-tools ticket-tools">
-          {/* Fila 1: el estado, que es el filtro de todos los días */}
           <div className="tabs" role="group" aria-label="Filtrar por estado">
             <button className={status === '' ? 'tab tab-active' : 'tab'} aria-pressed={status === ''} onClick={() => updateFilters({ estado: '' })}>Todos</button>
             {options.statuses.map((s) => (
@@ -203,7 +185,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
             ))}
           </div>
 
-          {/* Fila 2: buscar, el resto de filtros plegados y el orden */}
           <div className="ticket-tools-row">
             <input
               className="table-search"
@@ -232,7 +213,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
             </select>
           </div>
 
-          {/* Filtros plegados (agente y admin) */}
           {!isCustomer && showMore && (
             <div id="ticket-more-filters" className="ticket-more">
               <label>
@@ -242,7 +222,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                   {options.priorities.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
                 </select>
               </label>
-              {/* Las categorías son los tipos de consulta (las mismas que elige el cliente al escribir) */}
               <label>
                 Categoría
                 <select value={category} onChange={(e) => updateFilters({ categoria: e.target.value })}>
@@ -269,7 +248,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                         onChange={(e) => {
                           const value = e.target.value;
                           setCustomerText(value);
-                          // Vaciar el campo quita el filtro; elegir una sugerencia lo aplica al momento
                           if (!value) updateFilters({ cliente: '' });
                           else if (suggestions.includes(value)) updateFilters({ cliente: value });
                         }}
@@ -297,7 +275,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
             </div>
           )}
 
-          {/* Filtros aplicados, cada uno se quita con un clic */}
           {chips.length > 0 && (
             <ul className="filter-chips" aria-label="Filtros aplicados">
               {chips.map((c) => (
@@ -363,7 +340,6 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
             <tbody>
               {visible.map((t) => (
                 <tr key={t._id}>
-                  {/* Enlace relativo: lleva al detalle dentro de la ruta actual */}
                   <td className="cell-code"><Link to={t._id}>{t.code}</Link></td>
                   <td className="cell-title">
                     {t.subject}

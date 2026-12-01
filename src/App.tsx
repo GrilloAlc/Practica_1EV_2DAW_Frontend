@@ -7,8 +7,6 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import ErrorPage from './pages/ErrorPage';
 
-// Cada página se descarga cuando se abre (el inicio va en el archivo principal): así la primera visita
-// carga menos JavaScript. Mientras llega, se ve "Cargando…" (en PublicLayout y en ProtectedRoute)
 const Properties = lazy(() => import('./pages/Properties'));
 const PropertyDetail = lazy(() => import('./pages/PropertyDetail'));
 const Auth = lazy(() => import('./pages/Auth'));
@@ -26,7 +24,6 @@ const AdminProperties = lazy(() => import('./pages/admin/AdminProperties'));
 const AdminPropertyForm = lazy(() => import('./pages/admin/AdminPropertyForm'));
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 
-// Páginas públicas: menú arriba, la página que toque en <Outlet /> y el pie abajo
 function PublicLayout() {
   return (
     <>
@@ -42,9 +39,6 @@ function PublicLayout() {
   );
 }
 
-// Al abrir la web de cero (escribiendo la dirección o desde un enlace de fuera), la primera página tiene la
-// clave "default" y <ScrollRestoration> le pondría el scroll de la visita anterior: una ficha se abriría a
-// media página. Se borra esa posición guardada para que empiece arriba. Al recargar o volver atrás no se toca
 const firstLoad = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
 if (firstLoad?.type === 'navigate') {
   const saved = JSON.parse(sessionStorage.getItem('react-router-scroll-positions') || '{}');
@@ -52,8 +46,6 @@ if (firstLoad?.type === 'navigate') {
   sessionStorage.setItem('react-router-scroll-positions', JSON.stringify(saved));
 }
 
-// Raíz de todas las rutas: la sesión y la posición del scroll
-// (al ir a otra página se sube arriba; al volver atrás se recupera donde estabas)
 function Root() {
   return (
     <AuthProvider>
@@ -63,8 +55,6 @@ function Root() {
   );
 }
 
-// Rutas de la web. Se usa createBrowserRouter (y no <BrowserRouter>) para poder recuperar el scroll
-// con <ScrollRestoration>
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Root />} errorElement={<ErrorPage />}>

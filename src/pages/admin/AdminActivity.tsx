@@ -9,8 +9,6 @@ import type { Page } from '../../types';
 
 const PER_PAGE = 25;
 
-// Actividad: todos los cambios de estado de todos los tickets (GET /ticket-history), del más reciente al
-// más antiguo. Sirve de auditoría: quién cambió qué y cuándo
 function AdminActivity() {
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Math.max(1, Math.floor(Number(searchParams.get('pagina'))) || 1);

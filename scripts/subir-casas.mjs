@@ -1,23 +1,8 @@
-// Sube al backend las casas de scripts/casas.json (500 casas con dirección real, coordenadas y varias fotos).
-// El archivo se crea con `npm run generar-casas` (ver scripts/generar-casas.mjs).
-//
-// Uso (desde la carpeta del frontend):
-//   npm run subir-casas              → pide el correo y la contraseña de un ADMIN y las sube
-//   npm run subir-casas -- --prueba  → solo comprueba el archivo y lo que se subiría, sin entrar ni subir nada
-//   npm run subir-casas -- --api http://localhost:3000/api   → contra otro backend
-//
-// También se pueden pasar las credenciales con las variables ADMIN_EMAIL y ADMIN_PASSWORD.
-// No sube dos veces la misma casa: si ya hay una activa en la misma calle, número y ciudad, la salta.
-// Así, si se corta a medias, se puede volver a lanzar y sigue por donde iba.
-//
-// Fotos: en casas.json cada casa lleva sus fotos en un texto (image), separadas por espacios
-// y con la portada primero. Al backend se manda image con la portada e images con la lista de todas.
 
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 const DEFAULT_API = 'https://practica-1ev-2daw-backend.onrender.com/api';
-// Peticiones a la vez: suficiente para que vaya rápido sin saturar el plan gratuito de Render
 const PARALLEL = 4;
 
 const args = process.argv.slice(2);
@@ -25,11 +10,9 @@ const dryRun = args.includes('--prueba');
 const apiIndex = args.indexOf('--api');
 const API = (apiIndex >= 0 ? args[apiIndex + 1] : DEFAULT_API).replace(/\/$/, '');
 
-// Valores que acepta el backend (model/enums.js y model/property_model.js)
 const TYPES = ['Casa', 'Piso', 'Terreno', 'Local'];
 const STATUSES = ['En venta', 'Disponible para alquilar', 'Reservada', 'Vendida', 'Alquilada'];
 
-// ---------- Comprobación del archivo ----------
 
 function check(casa, i) {
   const errors = [];
@@ -49,7 +32,6 @@ function check(casa, i) {
   return errors.map((e) => `  Casa ${i + 1} (${casa.title || 'sin título'}): ${e}`);
 }
 
-// "url1 url2 url3" → { image: 'url1', images: ['url1', 'url2', 'url3'] }
 function photoFields(text) {
   const images = (text || '').split(/\s+/).filter(Boolean);
   return { image: images[0] || '', images };
@@ -57,7 +39,6 @@ function photoFields(text) {
 
 const key = (a) => `${a.street}|${a.number || ''}|${a.city}`.toLowerCase();
 
-// ---------- Peticiones ----------
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -69,7 +50,7 @@ async function request(method, path, { token, body } = {}) {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(90_000), // Render tarda en despertar si estaba parado
+    signal: AbortSignal.timeout(90_000),
   });
   const text = await res.text();
   let data;
@@ -87,7 +68,6 @@ async function request(method, path, { token, body } = {}) {
   return data;
 }
 
-// Reintenta si falla la red o el servidor (5xx), no si los datos están mal (4xx)
 async function withRetries(fn, tries = 3) {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -100,7 +80,6 @@ async function withRetries(fn, tries = 3) {
   }
 }
 
-// Todas las propiedades activas (el backend da 50 por página como máximo)
 async function existingProperties() {
   const all = [];
   for (let page = 1; ; page++) {
@@ -110,12 +89,10 @@ async function existingProperties() {
   }
 }
 
-// ---------- Preguntas por consola ----------
 
 function ask(question, { hidden = false } = {}) {
   const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
   if (hidden) {
-    // No muestra lo que se escribe (para la contraseña)
     rl._writeToOutput = (text) => {
       if (text.includes(question)) rl.output.write(text);
     };
@@ -129,7 +106,6 @@ function ask(question, { hidden = false } = {}) {
   });
 }
 
-// ---------- Programa ----------
 
 function summary(casas) {
   const count = (field) => casas.reduce((m, c) => ((m[c[field]] = (m[c[field]] || 0) + 1), m), {});
@@ -139,7 +115,6 @@ function summary(casas) {
   console.log(`  Ciudades: ${new Set(casas.map((c) => c.address.city)).size}. Fotos por casa: entre ${Math.min(...fotos)} y ${Math.max(...fotos)}`);
 }
 
-// Inicia sesión como ADMIN (pide los datos si no vienen en ADMIN_EMAIL y ADMIN_PASSWORD). Devuelve token y usuario
 async function loginAdmin() {
   const email = process.env.ADMIN_EMAIL || (await ask('\nCorreo del administrador: '));
   const password = process.env.ADMIN_PASSWORD || (await ask('Contraseña: ', { hidden: true }));
@@ -149,8 +124,6 @@ async function loginAdmin() {
   return { token, me };
 }
 
-// Devuelve el código de salida: 0 si todo ha ido bien.
-// (Se evita process.exit(): en Windows a veces falla si quedan conexiones abiertas)
 async function main() {
   let casas;
   try {
@@ -218,7 +191,6 @@ async function main() {
     return 0;
   }
 
-  // Se suben en orden (las primeras quedan como las más antiguas), de PARALLEL en PARALLEL
   let ok = 0;
   let next = 0;
   const failed = [];

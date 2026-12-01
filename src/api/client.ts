@@ -1,18 +1,9 @@
-// Todas las peticiones al backend pasan por aquí (api.get, api.post, api.put, api.delete).
-// Las funciones de cada endpoint están en api/auth.ts, api/properties.ts, api/tickets.ts, api/users.ts y api/stats.ts
-
-// Dirección de la API: /api en el mismo dominio. En local Vite la reenvía al backend (vite.config.ts)
-// y en Vercel lo hace vercel.json
 const API_URL = '/api';
 
 const DEFAULT_ERROR = 'Ha ocurrido un error, inténtalo de nuevo.';
 
-// Marca para que la página de acceso explique que la sesión ha caducado. Guarda la página en la que se estaba,
-// para volver a ella después de entrar
 export const SESSION_EXPIRED_FLAG = 'sesion-caducada';
 
-// Error de la API con su código HTTP (403, 404…), para que cada página pueda explicar qué ha pasado.
-// status 0: no se llegó a hablar con el servidor (sin conexión)
 export class ApiError extends Error {
   status: number;
 
@@ -22,12 +13,10 @@ export class ApiError extends Error {
   }
 }
 
-// Código HTTP de un error, si lo tiene
 export function getErrorStatus(error: unknown) {
   return error instanceof ApiError ? error.status : null;
 }
 
-// Texto del error para enseñarlo en pantalla
 export function getErrorMessage(error: unknown) {
   if (error instanceof Error) {
     return error.message;
@@ -35,8 +24,6 @@ export function getErrorMessage(error: unknown) {
   return DEFAULT_ERROR;
 }
 
-// Hace una petición al backend con fetch y añade el token si hay sesión iniciada.
-// El backend responde unas veces JSON y otras texto, así que se lee como texto y se intenta convertir a JSON
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function request(method: string, url: string, body?: unknown): Promise<any> {
   const headers: Record<string, string> = {};
@@ -67,9 +54,6 @@ async function request(method: string, url: string, body?: unknown): Promise<any
   }
 
   if (!res.ok) {
-    // Token caducado o no válido (dura 2 horas): se borra la sesión y se va a la página de acceso para entrar
-    // otra vez y tener un token nuevo. Al entrar se vuelve a la página en la que se estaba.
-    // (salvo al cambiar la propia contraseña: ahí un 401 solo quiere decir que la actual no es correcta)
     if (res.status === 401 && token && url !== '/users/me/password') {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
@@ -80,7 +64,6 @@ async function request(method: string, url: string, body?: unknown): Promise<any
     if (data && typeof data === 'object' && data.message) {
       message = data.message;
     } else if (typeof data === 'string' && data && !data.trim().startsWith('<')) {
-      // (si empieza por "<" es una página HTML de error del servidor: no se enseña)
       message = data;
     }
     throw new ApiError(message, res.status);
@@ -88,7 +71,6 @@ async function request(method: string, url: string, body?: unknown): Promise<any
   return data;
 }
 
-// Convierte { page: 1, city: 'Madrid' } en "?page=1&city=Madrid"
 function toQuery(params?: Record<string, unknown>) {
   if (!params) return '';
   const parts: string[] = [];
@@ -102,8 +84,6 @@ function toQuery(params?: Record<string, unknown>) {
   return '?' + parts.join('&');
 }
 
-// Los listados (casas, tickets, usuarios, actividad) llegan paginados del backend
-// como { data: [...], pagesData: { page, limit, total, totalPages } }
 export const api = {
   get: (url: string, params?: Record<string, unknown>) => request('GET', url + toQuery(params)),
   post: (url: string, body?: unknown) => request('POST', url, body),

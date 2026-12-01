@@ -1,7 +1,3 @@
-/* Sistema de diseño de CataHome: editorial y tranquilo.
-   Blanco, tinta carbón, piedra para fondos y vino como único acento.
-   Bodoni Moda para títulos y precios; Onest para el resto. */
-
 :root {
   --acento: #6e2233;
   --acento-oscuro: #4f1724;
@@ -17,12 +13,9 @@
 
   --font: 'Onest', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   --font-serif: 'Bodoni Moda', 'Didot', Georgia, serif;
-  /* Tamaño óptico bajo: los trazos finos de Bodoni se engordan y se lee mejor.
-     Con 28 aún se perdían en las cifras pequeñas; con 12 aguantan bien en pantalla */
   --opsz: 'opsz' 12;
   --margen: clamp(20px, 5vw, 72px);
   --radio-sm: 2px;
-  /* Alto del menú superior en el ordenador (77 px y la raya de abajo) */
   --navbar-alto: 78px;
 }
 
@@ -32,7 +25,6 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  /* El menú fijo no tapa lo que recibe el foco */
   scroll-padding-top: 84px;
 }
 
@@ -71,7 +63,6 @@ body {
   margin: 0;
   font-family: var(--font);
   font-size: 16px;
-  /* Onest algo más gruesa que la normal (400) para que el texto se lea mejor */
   font-weight: 450;
   color: var(--tinta);
   background: var(--fondo);
@@ -79,7 +70,6 @@ body {
   -webkit-font-smoothing: antialiased;
   caret-color: var(--acento);
   scrollbar-color: var(--linea-fuerte) transparent;
-  /* Quita el resaltado azul al tocar en el móvil: cada control ya tiene su estado */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -88,7 +78,6 @@ body {
   color: var(--acento-oscuro);
 }
 
-/* Párrafos sin una palabra sola en la última línea */
 p {
   text-wrap: pretty;
 }
@@ -114,8 +103,6 @@ img {
   outline: 2px solid var(--acento);
   outline-offset: 2px;
 }
-
-/* ---------- Página ---------- */
 
 .page {
   max-width: 1320px;
@@ -179,8 +166,6 @@ img {
   text-align: center;
 }
 
-/* ---------- Botones ---------- */
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -207,7 +192,6 @@ img {
   background: var(--acento);
 }
 
-/* Botón con el color de la marca, para la acción principal de cada página */
 .btn-acento {
   border-color: var(--acento);
   background: var(--acento);
@@ -238,7 +222,6 @@ img {
   cursor: not-allowed;
 }
 
-/* Enlace con aspecto de texto subrayado en vino */
 .link-button {
   padding: 0;
   border: none;
@@ -256,7 +239,6 @@ img {
   color: var(--acento);
 }
 
-/* Pantallas táctiles: los enlaces y botones de texto sueltos se pueden tocar sin afinar (44 px de alto) */
 @media (pointer: coarse) {
   .link-button,
   .home-link,
@@ -268,8 +250,6 @@ img {
     min-height: 44px;
   }
 }
-
-/* ---------- Formularios: campos con una línea debajo ---------- */
 
 .field {
   display: flex;
@@ -347,7 +327,6 @@ img {
   color: var(--pizarra);
 }
 
-/* Error de un campo concreto, justo debajo de él */
 .field-message {
   display: block;
   margin-top: 6px;
@@ -373,7 +352,6 @@ p.field-message {
   color: var(--acento);
 }
 
-/* El formulario no va en caja: una raya de tinta arriba y aire */
 .form-box {
   max-width: 720px;
 }
@@ -407,9 +385,6 @@ p.field-message {
   margin-top: 12px;
 }
 
-/* ---------- Tablas: sin cajas, solo rayas ---------- */
-
-/* Mientras llega otra página de resultados */
 .table-loading {
   opacity: 0.5;
   transition: opacity 0.2s;
@@ -430,7 +405,6 @@ p.field-message {
   border-bottom: 1px solid var(--linea);
 }
 
-/* Pestañas: texto con raya vino debajo de la elegida */
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -535,8 +509,6 @@ p.field-message {
   outline: none;
 }
 
-/* En el móvil cada fila de tabla es una tarjeta: la primera celda (y el asunto) arriba, y el resto
-   como "etiqueta: valor" (la etiqueta sale de data-label). Así no hay que desplazarse de lado */
 @media (max-width: 640px) {
   .table-box {
     overflow-x: visible;
@@ -592,7 +564,6 @@ p.field-message {
     line-height: 1.2;
     text-align: left;
   }
-  /* Tablas de consultas: toda la tarjeta abre el detalle (el enlace del código la cubre entera) */
   .table-linked td:first-child a::after {
     content: '';
     position: absolute;
@@ -632,8 +603,6 @@ p.field-message {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
-/* ---------- Vacíos y avisos ---------- */
 
 .empty {
   padding: 64px 16px;
@@ -681,8 +650,6 @@ p.field-message {
   color: var(--pizarra);
 }
 
-/* ---------- Estados: un punto de color y el texto ---------- */
-
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -715,8 +682,6 @@ p.field-message {
 .priority-alta { color: var(--error); font-weight: 600; }
 .priority-media { color: var(--tinta); }
 .priority-baja { color: var(--pizarra); }
-
-/* ---------- Responsive ---------- */
 
 @media (max-width: 700px) {
   .page {

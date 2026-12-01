@@ -1,7 +1,6 @@
 import { api } from './client';
 import type { Page } from '../types';
 
-// GET /api/stats/dashboard (ADMIN): usuarios y casas activos e inactivos, y la actividad reciente
 export interface Dashboard {
   users: { active: number; inactive: number };
   properties: { active: number; inactive: number };
@@ -17,7 +16,6 @@ export interface Dashboard {
   };
 }
 
-// GET /api/stats/tickets/by-agent (ADMIN): carga de trabajo de cada agente
 export interface AgentLoad {
   agentId: string;
   name: string;
@@ -28,14 +26,11 @@ export interface AgentLoad {
   cerrados: number;
 }
 
-// Rango de fechas de las estadísticas (fechas del calendario, "2026-11-01"). El backend lo aplica a la
-// fecha de creación de tickets y casas
 export interface StatsRange {
   from?: string;
   to?: string;
 }
 
-// Convierte el rango del calendario en la hora exacta: desde las 00:00 del primer día hasta las 23:59 del último
 export function rangeParams(range: StatsRange = {}) {
   return {
     from: range.from ? new Date(range.from + 'T00:00:00').toISOString() : undefined,
@@ -43,7 +38,6 @@ export function rangeParams(range: StatsRange = {}) {
   };
 }
 
-// GET /api/stats/properties (ADMIN): casas activas, inactivas, vendidas, alquiladas y reservadas
 export interface PropertyStats {
   active: number;
   inactive: number;
@@ -52,7 +46,6 @@ export interface PropertyStats {
   reservadas: number;
 }
 
-// GET /api/stats/users (ADMIN): usuarios por rol, activos e inactivos
 export interface UserStats {
   roles: { _id: string; total: number }[];
   active: number;
@@ -67,8 +60,6 @@ export async function getUserStats(): Promise<UserStats> {
   return api.get('/stats/users');
 }
 
-// GET /api/ticket-history (ADMIN): todos los cambios de estado, del más reciente al más antiguo, paginados.
-// Cada cambio llega con su ticket completo y con quién lo hizo
 export interface ActivityEntry {
   _id: string;
   oldStatus: string | null;

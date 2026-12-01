@@ -1,21 +1,3 @@
-// Genera scripts/casas.json con 500 casas para subir al backend con `npm run subir-casas`.
-//
-//   npm run generar-casas                          → usa las direcciones guardadas en scripts/datos/direcciones.json
-//   npm run generar-casas -- --buscar-direcciones  → vuelve a buscarlas en OpenStreetMap (tarda unos minutos)
-//
-// De dónde sale cada dato:
-// - Direcciones: portales reales de OpenStreetMap (calle, número, código postal y coordenadas), buscados con
-//   Photon (https://photon.komoot.io) alrededor de barrios de 73 zonas de España. Se guardan en
-//   scripts/datos/direcciones.json para que el resultado no cambie de una ejecución a otra.
-// - Fotos: fotografías de Unsplash (licencia de Unsplash, uso libre) clasificadas por estancia y estilo en
-//   scripts/datos/fotos.json. Cada casa lleva fotos de un mismo estilo: fachada o salón, cocina, dormitorio y baño.
-// - Precios: superficie × precio aproximado del metro cuadrado de cada zona (venta) o del alquiler mensual.
-// - Textos: frases escritas a mano que se combinan según el tipo de casa, su estilo y su zona.
-// - Las 12 casas de scripts/datos/casas-manuales.json van primero, con sus textos y su foto, y se les añaden fotos.
-//
-// El backend solo guarda una foto por casa (campo image, texto). Para que la ficha tenga galería, image lleva
-// las direcciones de todas las fotos separadas por espacios (la primera es la portada). El frontend las separa
-// (src/utils/photos.ts). Si algún día el backend añade un campo images: [String], también se envía.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -27,7 +9,6 @@ const ruta = (archivo) => new URL(archivo, import.meta.url);
 const fotos = JSON.parse(readFileSync(ruta('./datos/fotos.json'), 'utf8'));
 const manuales = JSON.parse(readFileSync(ruta('./datos/casas-manuales.json'), 'utf8'));
 
-// ---------- Azar con semilla: siempre sale lo mismo con las mismas direcciones ----------
 
 function mulberry32(seed) {
   return function () {
@@ -61,12 +42,8 @@ function barajar(lista) {
   return copia;
 }
 
-// ---------- Zonas ----------
-// tipo de zona: centro (pisos), residencial (chalets), costa, pueblo.
-// venta: €/m² aproximado; alquiler: €/m² al mes. n: peso de la zona en el total.
 
 const ZONAS = [
-  // Madrid
   { id: 'mad-salamanca', ciudad: 'Madrid', zona: 'el barrio de Salamanca', lat: 40.4285, lng: -3.681, r: 0.7, n: 22, venta: 9800, alquiler: 28, tipo: 'centro', nota: ['En pleno barrio de Salamanca, con el comercio de Serrano y Velázquez a pocos minutos.', 'Calles arboladas, buen comercio y el Retiro a un paseo.'] },
   { id: 'mad-chamberi', ciudad: 'Madrid', zona: 'Chamberí', lat: 40.433, lng: -3.695, r: 0.6, n: 16, venta: 8200, alquiler: 25, tipo: 'centro', nota: ['Chamberí: calles tranquilas, mercados de toda la vida y el metro muy cerca.'] },
   { id: 'mad-retiro', ciudad: 'Madrid', zona: 'Retiro', lat: 40.4185, lng: -3.672, r: 0.5, n: 10, venta: 7800, alquiler: 23, tipo: 'centro', nota: ['A pocos minutos andando del parque del Retiro.'] },
@@ -78,7 +55,6 @@ const ZONAS = [
   { id: 'mad-pozuelo', ciudad: 'Pozuelo de Alarcón', zona: 'Pozuelo', lat: 40.435, lng: -3.812, r: 1, n: 8, venta: 5000, alquiler: 17, tipo: 'residencial', nota: ['Zona residencial con buenos colegios y el centro de Madrid a unos veinte minutos en coche.'] },
   { id: 'mad-majadahonda', ciudad: 'Majadahonda', zona: 'Majadahonda', lat: 40.473, lng: -3.872, r: 0.8, n: 4, venta: 4300, alquiler: 15, tipo: 'residencial', nota: ['Municipio tranquilo del noroeste de Madrid, con servicios y colegios cerca.'] },
   { id: 'mad-rozas', ciudad: 'Las Rozas de Madrid', zona: 'Las Rozas', lat: 40.492, lng: -3.874, r: 0.8, n: 4, venta: 4100, alquiler: 15, tipo: 'residencial', nota: ['Zona residencial del noroeste de Madrid, con buenos accesos a la A-6.'] },
-  // Barcelona y costa
   { id: 'bcn-eixample', ciudad: 'Barcelona', zona: 'el Eixample', lat: 41.396, lng: 2.164, r: 0.6, n: 18, venta: 6600, alquiler: 24, tipo: 'centro', hidraulico: true, nota: ['En el Eixample, con sus chaflanes y el paseo de Gràcia a pocos minutos.'] },
   { id: 'bcn-santgervasi', ciudad: 'Barcelona', zona: 'Sant Gervasi', lat: 41.3975, lng: 2.144, r: 0.5, n: 10, venta: 6900, alquiler: 24, tipo: 'centro', nota: ['Zona tranquila de la parte alta de Barcelona, con buen comercio y colegios.'] },
   { id: 'bcn-pedralbes', ciudad: 'Barcelona', zona: 'Pedralbes', lat: 41.3905, lng: 2.1145, r: 0.6, n: 8, venta: 7800, alquiler: 26, tipo: 'residencial', nota: ['Una de las zonas más tranquilas de Barcelona, junto a la Diagonal.'] },
@@ -87,7 +63,6 @@ const ZONAS = [
   { id: 'bcn-sarria', ciudad: 'Barcelona', zona: 'Sarrià', lat: 41.3995, lng: 2.1215, r: 0.5, n: 6, venta: 7200, alquiler: 24, tipo: 'residencial', nota: ['En Sarrià, con aire de pueblo dentro de Barcelona.'] },
   { id: 'bcn-sitges', ciudad: 'Sitges', zona: 'Sitges', lat: 41.2365, lng: 1.8065, r: 0.8, n: 8, venta: 5300, alquiler: 20, tipo: 'costa', region: 'cataluna', nota: ['A pocos minutos andando de la playa y del centro de Sitges.'] },
   { id: 'bcn-castelldefels', ciudad: 'Castelldefels', zona: 'Castelldefels', lat: 41.269, lng: 1.98, r: 1, n: 6, venta: 4400, alquiler: 17, tipo: 'costa', region: 'cataluna', nota: ['Cerca de la playa y con buenas conexiones con Barcelona.'] },
-  // Costa del Sol
   { id: 'mlg-millaoro', ciudad: 'Marbella', zona: 'la Milla de Oro', lat: 36.5085, lng: -4.92, r: 1.2, n: 14, venta: 7500, alquiler: 23, tipo: 'costa', region: 'andalucia', nota: ['En la Milla de Oro de Marbella, entre el centro y Puerto Banús.'] },
   { id: 'mlg-marbella', ciudad: 'Marbella', zona: 'el casco antiguo de Marbella', lat: 36.5105, lng: -4.884, r: 0.4, n: 6, venta: 5300, alquiler: 18, tipo: 'centro', region: 'andalucia', nota: ['En el casco antiguo de Marbella, cerca de la plaza de los Naranjos.'] },
   { id: 'mlg-nuevaandalucia', ciudad: 'Marbella', zona: 'Nueva Andalucía', lat: 36.499, lng: -4.962, r: 1, n: 8, venta: 5400, alquiler: 18, tipo: 'costa', region: 'andalucia', nota: ['En Nueva Andalucía, rodeada de campos de golf y a pocos minutos de Puerto Banús.'] },
@@ -97,7 +72,6 @@ const ZONAS = [
   { id: 'mlg-pedregalejo', ciudad: 'Málaga', zona: 'Pedregalejo', lat: 36.7215, lng: -4.377, r: 0.6, n: 6, venta: 5000, alquiler: 18, tipo: 'costa', region: 'andalucia', nota: ['A pocos pasos de la playa de Pedregalejo.'] },
   { id: 'mlg-nerja', ciudad: 'Nerja', zona: 'Nerja', lat: 36.7465, lng: -3.8775, r: 0.7, n: 4, venta: 3900, alquiler: 14, tipo: 'costa', region: 'andalucia', nota: ['A pocos minutos del Balcón de Europa y de las calas de Nerja.'] },
   { id: 'mlg-mijas', ciudad: 'Mijas', zona: 'Mijas', lat: 36.5955, lng: -4.637, r: 0.8, n: 4, venta: 3700, alquiler: 13, tipo: 'pueblo', region: 'andalucia', costa: true, nota: ['En Mijas, pueblo blanco con vistas al mar.'] },
-  // Baleares
   { id: 'pmi-santacatalina', ciudad: 'Palma', zona: 'Santa Catalina', lat: 39.5735, lng: 2.638, r: 0.4, n: 8, venta: 6300, alquiler: 21, tipo: 'centro', region: 'baleares', nota: ['En Santa Catalina, con su mercado y el paseo marítimo a pocos minutos.'] },
   { id: 'pmi-portixol', ciudad: 'Palma', zona: 'el Portixol', lat: 39.5615, lng: 2.6705, r: 0.6, n: 6, venta: 6200, alquiler: 20, tipo: 'costa', region: 'baleares', nota: ['Junto al mar, en el Portixol, a unos minutos del centro de Palma.'] },
   { id: 'pmi-sonvida', ciudad: 'Palma', zona: 'Son Vida', lat: 39.5955, lng: 2.6115, r: 0.8, n: 4, venta: 7000, alquiler: 22, tipo: 'residencial', region: 'baleares', nota: ['En Son Vida, zona residencial con campos de golf y vistas a la bahía de Palma.'] },
@@ -106,7 +80,6 @@ const ZONAS = [
   { id: 'ibz-ibiza', ciudad: 'Ibiza', zona: 'Ibiza', lat: 38.91, lng: 1.433, r: 0.6, n: 6, venta: 7600, alquiler: 29, tipo: 'costa', region: 'baleares', nota: ['En la ciudad de Ibiza, con Dalt Vila y el puerto a pocos minutos.'] },
   { id: 'ibz-santaeularia', ciudad: 'Santa Eulària des Riu', zona: 'Santa Eulària', lat: 38.9845, lng: 1.5335, r: 0.8, n: 5, venta: 7100, alquiler: 27, tipo: 'costa', region: 'baleares', nota: ['En Santa Eulària des Riu, cerca del paseo marítimo y de las calas del este de la isla.'] },
   { id: 'mah-ciutadella', ciudad: 'Ciutadella de Menorca', zona: 'Ciutadella', lat: 40.001, lng: 3.8385, r: 0.6, n: 4, venta: 4100, alquiler: 15, tipo: 'costa', region: 'baleares', nota: ['En Ciutadella, cerca del puerto y del casco antiguo.'] },
-  // Valencia y Alicante
   { id: 'vlc-pladelreal', ciudad: 'Valencia', zona: 'el Pla del Real', lat: 39.4795, lng: -0.3605, r: 0.6, n: 8, venta: 4000, alquiler: 15, tipo: 'centro', nota: ['En el Pla del Real, junto a los jardines del Turia.'] },
   { id: 'vlc-ruzafa', ciudad: 'Valencia', zona: 'Ruzafa', lat: 39.4625, lng: -0.3745, r: 0.4, n: 6, venta: 3700, alquiler: 15, tipo: 'centro', loft: true, nota: ['En Ruzafa, el barrio de mercados, cafés y vida de calle de Valencia.'] },
   { id: 'vlc-carmen', ciudad: 'Valencia', zona: 'el barrio del Carmen', lat: 39.4775, lng: -0.379, r: 0.4, n: 6, venta: 4000, alquiler: 15, tipo: 'centro', nota: ['En el barrio del Carmen, en el casco antiguo de Valencia.'] },
@@ -114,7 +87,6 @@ const ZONAS = [
   { id: 'ali-altea', ciudad: 'Altea', zona: 'Altea', lat: 38.5995, lng: -0.0505, r: 0.8, n: 6, venta: 4100, alquiler: 14, tipo: 'costa', nota: ['En Altea, a pocos minutos del casco antiguo y de la playa.'] },
   { id: 'ali-denia', ciudad: 'Dénia', zona: 'Dénia', lat: 38.8405, lng: 0.1055, r: 0.8, n: 5, venta: 3400, alquiler: 12, tipo: 'costa', nota: ['En Dénia, cerca del puerto y de las playas.'] },
   { id: 'ali-sanjuan', ciudad: 'Alicante', zona: 'la playa de San Juan', lat: 38.372, lng: -0.4215, r: 0.8, n: 5, venta: 3400, alquiler: 13, tipo: 'costa', nota: ['A pocos minutos de la playa de San Juan.'] },
-  // Andalucía
   { id: 'svq-remedios', ciudad: 'Sevilla', zona: 'Los Remedios', lat: 37.377, lng: -6.0, r: 0.5, n: 6, venta: 3700, alquiler: 12, tipo: 'centro', region: 'andalucia', nota: ['En Los Remedios, junto al río y a un paseo del centro de Sevilla.'] },
   { id: 'svq-centro', ciudad: 'Sevilla', zona: 'el centro de Sevilla', lat: 37.3895, lng: -5.993, r: 0.5, n: 8, venta: 4300, alquiler: 14, tipo: 'centro', region: 'andalucia', nota: ['En el centro de Sevilla, a un paseo de la catedral y del barrio de Santa Cruz.'] },
   { id: 'svq-triana', ciudad: 'Sevilla', zona: 'Triana', lat: 37.3845, lng: -6.0045, r: 0.5, n: 5, venta: 3600, alquiler: 12, tipo: 'centro', region: 'andalucia', nota: ['En Triana, al otro lado del río, con su mercado y sus calles de siempre.'] },
@@ -123,7 +95,6 @@ const ZONAS = [
   { id: 'cad-casco', ciudad: 'Cádiz', zona: 'el casco antiguo de Cádiz', lat: 36.532, lng: -6.297, r: 0.5, n: 4, venta: 3700, alquiler: 12, tipo: 'centro', region: 'andalucia', nota: ['En el casco antiguo de Cádiz, rodeado de mar.'] },
   { id: 'cad-sotogrande', ciudad: 'San Roque', zona: 'Sotogrande', lat: 36.29, lng: -5.2775, r: 1.5, n: 5, venta: 4800, alquiler: 16, tipo: 'costa', region: 'andalucia', nota: ['En Sotogrande, entre campos de golf, el puerto deportivo y la playa.'] },
   { id: 'cad-vejer', ciudad: 'Vejer de la Frontera', zona: 'Vejer', lat: 36.252, lng: -5.966, r: 0.6, n: 3, venta: 3100, alquiler: 11, tipo: 'pueblo', region: 'andalucia', costa: true, nota: ['En Vejer de la Frontera, pueblo blanco a pocos minutos de las playas de la costa de Cádiz.'] },
-  // Norte
   { id: 'ss-centro', ciudad: 'San Sebastián', zona: 'el centro de San Sebastián', lat: 43.3195, lng: -1.9815, r: 0.4, n: 8, venta: 8400, alquiler: 21, tipo: 'centro', nota: ['En el centro de San Sebastián, a pocos minutos de La Concha.'] },
   { id: 'ss-gros', ciudad: 'San Sebastián', zona: 'Gros', lat: 43.3225, lng: -1.9745, r: 0.4, n: 5, venta: 7400, alquiler: 20, tipo: 'centro', nota: ['En Gros, junto a la playa de la Zurriola.'] },
   { id: 'ss-antiguo', ciudad: 'San Sebastián', zona: 'el Antiguo', lat: 43.3135, lng: -2.004, r: 0.5, n: 4, venta: 8000, alquiler: 21, tipo: 'centro', nota: ['En el Antiguo, cerca de la playa de Ondarreta.'] },
@@ -135,7 +106,6 @@ const ZONAS = [
   { id: 'cor-coruna', ciudad: 'A Coruña', zona: 'el centro de A Coruña', lat: 43.3695, lng: -8.3995, r: 0.5, n: 4, venta: 3300, alquiler: 11, tipo: 'centro', nota: ['En el centro de A Coruña, cerca de la Marina y del puerto.'] },
   { id: 'vgo-centro', ciudad: 'Vigo', zona: 'el centro de Vigo', lat: 42.2375, lng: -8.7205, r: 0.6, n: 3, venta: 3000, alquiler: 10, tipo: 'centro', nota: ['En el centro de Vigo, con la ría muy cerca.'] },
   { id: 'pna-ensanche', ciudad: 'Pamplona', zona: 'el Ensanche de Pamplona', lat: 42.8135, lng: -1.6455, r: 0.5, n: 3, venta: 3300, alquiler: 11, tipo: 'centro', nota: ['En el Ensanche de Pamplona, cerca del casco antiguo.'] },
-  // Interior, Girona y Canarias
   { id: 'zgz-centro', ciudad: 'Zaragoza', zona: 'el centro de Zaragoza', lat: 41.6505, lng: -0.8805, r: 0.5, n: 4, venta: 2800, alquiler: 10, tipo: 'centro', nota: ['En el centro de Zaragoza, a un paseo del Pilar.'] },
   { id: 'vll-centro', ciudad: 'Valladolid', zona: 'el centro de Valladolid', lat: 41.6515, lng: -4.7255, r: 0.5, n: 3, venta: 2600, alquiler: 9, tipo: 'centro', nota: ['En el centro de Valladolid, cerca de la plaza Mayor.'] },
   { id: 'sal-centro', ciudad: 'Salamanca', zona: 'el centro de Salamanca', lat: 40.9655, lng: -5.6645, r: 0.5, n: 3, venta: 2700, alquiler: 9, tipo: 'centro', nota: ['En el centro de Salamanca, a pocos minutos de la plaza Mayor.'] },
@@ -149,9 +119,7 @@ const ZONAS = [
   { id: 'tfe-adeje', ciudad: 'Adeje', zona: 'Costa Adeje', lat: 28.0885, lng: -16.733, r: 1, n: 4, venta: 4400, alquiler: 17, tipo: 'costa', nota: ['En Costa Adeje, cerca de las playas del sur de Tenerife.'] },
 ];
 
-// ---------- Direcciones reales (Photon / OpenStreetMap) ----------
 
-// Las dos primeras cifras del código postal indican la provincia (igual que src/utils/address.ts)
 const PROVINCIAS = {
   '01': 'Álava', '02': 'Albacete', '03': 'Alicante', '04': 'Almería', '05': 'Ávila', '06': 'Badajoz',
   '07': 'Illes Balears', '08': 'Barcelona', '09': 'Burgos', '10': 'Cáceres', '11': 'Cádiz', '12': 'Castellón',
@@ -164,7 +132,6 @@ const PROVINCIAS = {
   '48': 'Bizkaia', '49': 'Zamora', '50': 'Zaragoza', '51': 'Ceuta', '52': 'Melilla',
 };
 
-// Nombres de municipio en OpenStreetMap → el nombre que usa la web (el mismo que se escribe en el buscador)
 const NOMBRES_CIUDAD = {
   'València': 'Valencia', 'Valencia': 'Valencia', 'Donostia / San Sebastián': 'San Sebastián', 'Donostia-San Sebastián': 'San Sebastián',
   'Donostia': 'San Sebastián', 'San Sebastián': 'San Sebastián', 'Eivissa': 'Ibiza', 'Ibiza': 'Ibiza', 'Xàbia': 'Jávea',
@@ -195,17 +162,14 @@ async function photonCerca(lat, lng, radioKm) {
   return [];
 }
 
-// Primera letra en mayúscula ("carrer d'en Llorenç Cerdà" → "Carrer d'en Llorenç Cerdà")
 const capitalizar = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
-// Busca direcciones de todas las zonas, o solo de las que tienen pocas (si se pasa la lista anterior)
 async function buscarDirecciones(anteriores = null) {
   const resultado = { ...(anteriores || {}) };
   for (const zona of ZONAS) {
     const queridas = Math.ceil(zona.n * 1.6) + 2;
     if (anteriores && (anteriores[zona.id] || []).length >= Math.ceil(zona.n * 1.2)) continue;
     const vistas = new Map((anteriores?.[zona.id] || []).map((d) => [`${d.street}|${d.number}`.toLowerCase(), d]));
-    // Varios puntos alrededor del centro de la zona para no quedarse en una sola manzana
     for (let i = 0; i < 6 && vistas.size < queridas; i++) {
       const angulo = random() * Math.PI * 2;
       const distancia = i === 0 ? 0 : (zona.r / 111) * entre(0.3, 0.9);
@@ -237,13 +201,10 @@ async function buscarDirecciones(anteriores = null) {
   return resultado;
 }
 
-// ---------- Fotos ----------
 
 const URL_UNSPLASH = 'https://images.unsplash.com/photo-';
-const usos = new Map(); // cuántas veces se ha usado cada foto, para repartirlas
+const usos = new Map();
 
-// Fachadas elegidas a mano (revisadas una a una) para las casas en venta más caras, que son las que
-// salen en el carrusel del inicio. Se reservan: ninguna otra casa las usa
 const PORTADAS = [
   '1580587771525-78b9dba3b914', '1706808849780-7a04fbac83ef', '1622015663319-e97e697503ee', '1717167398817-121e3c283dbb',
   '1707189856923-46dd41ea2bdc', '1602343168117-bb8ffe3e2e9f', '1678889284769-b7dcbec1f082', '1613977257592-4871e5fcd7c4',
@@ -254,7 +215,6 @@ function elegirFoto(tipos, estilo, excluir) {
   let candidatas = fotos.filter((f) => tipos.includes(f.tipo) && f.estilos.includes(estilo) && !excluir.has(f.id));
   if (candidatas.length === 0) candidatas = fotos.filter((f) => tipos.includes(f.tipo) && !excluir.has(f.id));
   if (candidatas.length === 0) return null;
-  // La menos usada; si hay empate, una al azar
   const minimo = Math.min(...candidatas.map((f) => usos.get(f.id) || 0));
   const foto = una(candidatas.filter((f) => (usos.get(f.id) || 0) === minimo));
   usos.set(foto.id, minimo + 1);
@@ -266,7 +226,6 @@ function galeria(plan, estilo) {
   const usadas = new Set();
   const lista = [];
   for (const tipos of plan) {
-    // No hay fachadas de casa "clásicas": un chalet clásico de zona residencial se parece más a uno moderno
     const estiloFoto = tipos.includes('exterior-casa') && estilo === 'clasico' ? 'moderno' : estilo;
     const foto = elegirFoto(tipos, estiloFoto, usadas);
     if (foto) lista.push(URL_UNSPLASH + foto.id);
@@ -274,7 +233,6 @@ function galeria(plan, estilo) {
   return lista;
 }
 
-// ---------- Textos ----------
 
 const PLANTAS = ['Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta', 'Sexta', 'Séptima'];
 const NUMEROS = ['', 'Un', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve'];
@@ -288,7 +246,6 @@ function lista(partes) {
   return partes.slice(0, -1).join(', ') + ' y ' + partes[partes.length - 1];
 }
 
-// "Calle de Velázquez" → "la calle de Velázquez" (para los títulos que nombran la calle)
 function conArticulo(calle) {
   const reglas = [
     [/^(Calle|Avenida|Plaza|Rambla|Ronda|Travesía|Glorieta|Carretera|Urbanización|Costanilla|Cuesta|Gran Vía|Vía|Avinguda|Plaça|Rúa|Rua|Kalea|Calle)\b/i, 'la '],
@@ -445,7 +402,6 @@ function describirTerreno(c, z, area, vinedo, urbano) {
   return { partes, extras: [] };
 }
 
-// ---------- Generación ----------
 
 function redondearPrecio(precio, alquiler) {
   if (alquiler) return Math.max(400, Math.round(precio / 50) * 50);
@@ -490,7 +446,6 @@ function estadoPara(tipo, subtipo) {
 
 const titulosUsados = new Set();
 function tituloUnico(base, zona, direccion, enElCampo = false) {
-  // Las fincas y terrenos rústicos están fuera del pueblo: "cerca de Toledo", no "en el casco histórico"
   const lugar = enElCampo ? `cerca de ${zona.ciudad}` : `en ${zona.zona}`;
   const candidatos = enElCampo
     ? [`${base} ${lugar}`, `${base} a las afueras de ${zona.ciudad}`, `${base} en el término de ${zona.ciudad}`, `${base} en el campo de ${zona.ciudad}`]
@@ -519,7 +474,6 @@ function crearCasa(zona, direccion) {
   const status = estadoPara(tipo, subtipo);
   const alquiler = status === 'Disponible para alquilar' || status === 'Alquilada';
   const oficina = tipo === 'Local' && probabilidad(0.35);
-  // Terrenos: en zonas residenciales, parcelas urbanas; en el campo y la costa, fincas rústicas (algunas con viñedo)
   const urbano = tipo === 'Terreno' && (zona.tipo === 'residencial' || (zona.tipo === 'costa' && probabilidad(0.6)));
   const vinedo = tipo === 'Terreno' && !urbano && probabilidad(0.45);
 
@@ -528,12 +482,10 @@ function crearCasa(zona, direccion) {
   else if (tipo === 'Terreno') area = urbano ? Math.round(entre(600, 2500) / 10) * 10 : Math.round(entre(5000, 60000) / 100) * 100;
   else area = entero(...SUPERFICIE[subtipo]);
 
-  // Dormitorios y baños según los metros
   const esCasa = tipo === 'Casa';
   const dorm = Math.min(esCasa ? 8 : 5, Math.max(esCasa ? 2 : 1, Math.round(area / (esCasa ? 58 : 40))));
   const ban = Math.min(esCasa ? 7 : 4, Math.max(1, Math.round(area / (esCasa ? 75 : 65))));
 
-  // Precio
   let porMetro = alquiler ? zona.alquiler : zona.venta;
   if (tipo === 'Terreno') porMetro = urbano ? zona.venta * entre(0.08, 0.16) : entre(4, 18) * (zona.region === 'baleares' ? 2.5 : 1);
   if (tipo === 'Local') porMetro *= entre(0.55, 0.85);
@@ -543,7 +495,6 @@ function crearCasa(zona, direccion) {
   if (subtipo === 'finca') porMetro *= 0.6;
   const price = redondearPrecio(area * porMetro * entre(0.85, 1.22), alquiler);
 
-  // Título
   let base;
   if (tipo === 'Local') base = una(oficina ? TITULOS.oficina : TITULOS.local);
   else if (tipo === 'Terreno') base = una(vinedo ? TITULOS.vinedo : urbano ? TITULOS.terreno : TITULOS.rustico);
@@ -551,7 +502,6 @@ function crearCasa(zona, direccion) {
   else base = una(TITULOS[subtipo][estilo] || TITULOS[subtipo].moderno);
   const title = tituloUnico(base, zona, direccion, subtipo === 'finca' || (tipo === 'Terreno' && !urbano));
 
-  // Descripción
   let texto;
   if (tipo === 'Piso') texto = describirPiso(null, zona, estilo, subtipo, area, dorm, ban);
   else if (tipo === 'Casa') texto = describirCasa(null, zona, estilo, subtipo, area, dorm, ban);
@@ -572,7 +522,6 @@ function crearCasa(zona, direccion) {
   parrafos.push(actual.join(' '));
   const description = parrafos.map(primeraMayuscula).join('\n\n');
 
-  // Fotos: la primera es la portada
   let plan;
   if (tipo === 'Piso') {
     const portada = subtipo === 'atico' || (estilo === 'costa' && probabilidad(0.4)) ? ['terraza'] : ['salon'];
@@ -603,7 +552,6 @@ function crearCasa(zona, direccion) {
   };
 }
 
-// Las 12 casas escritas a mano: su foto en portada y varias más de su estilo
 function completarManual(casa) {
   const estilo = casa.type === 'Casa' ? (casa.price > 900000 ? 'moderno' : 'rustico') : /vistas al mar|playa/i.test(casa.description) ? 'costa' : 'clasico';
   const extra = galeria([['salon'], ['cocina'], ['dormitorio'], ['bano']], estilo);
@@ -627,12 +575,10 @@ async function main() {
     writeFileSync(archivoDirecciones, JSON.stringify(direcciones, null, 1) + '\n');
   }
 
-  // Reparto de las casas entre zonas según su peso, sin pasar de las direcciones encontradas
   const generadas = TOTAL - manuales.length;
   const pesoTotal = ZONAS.reduce((s, z) => s + z.n, 0);
   const cupos = ZONAS.map((z) => Math.min((direcciones[z.id] || []).length, Math.round((z.n * generadas) / pesoTotal)));
   let faltan = generadas - cupos.reduce((a, b) => a + b, 0);
-  // Si faltan, se toman de las zonas con más direcciones de sobra
   while (faltan > 0) {
     let mejor = -1;
     let sobra = 0;
@@ -663,7 +609,6 @@ async function main() {
     }
   });
 
-  // Las casas en venta más caras llevan de portada las fachadas elegidas a mano (salen en el carrusel del inicio)
   const caras = casas.filter((c) => c.type === 'Casa' && c.status === 'En venta').sort((a, b) => b.price - a.price);
   PORTADAS.forEach((id, i) => {
     const casa = caras[i];
@@ -672,8 +617,6 @@ async function main() {
     casa.image = casa.images.join(' ');
   });
 
-  // Orden de subida: mezcladas, para que las "recién llegadas" sean de sitios distintos.
-  // Las manuales van al final: son las más recientes y salen en el inicio
   const resultado = [...barajar(casas), ...manuales.map(completarManual)];
   writeFileSync(ruta('./casas.json'), JSON.stringify(resultado, null, 2) + '\n');
 

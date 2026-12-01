@@ -3,7 +3,6 @@ import './AddressSearch.css';
 import { formatAddress, searchAddresses } from '../utils/places';
 import type { FoundAddress } from '../utils/places';
 
-// Campo de búsqueda con sugerencias de direcciones reales mientras se escribe
 function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<FoundAddress[]>([]);
@@ -12,7 +11,6 @@ function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
 
-  // Espera a que se deje de escribir 300 ms antes de buscar
   useEffect(() => {
     const text = query.trim();
     if (text.length < 3) return;
@@ -22,9 +20,7 @@ function AddressSearch({ onSelect }: { onSelect: (address: FoundAddress) => void
       setSearching(true);
       try {
         const list = await searchAddresses(text, controller.signal);
-        // Quita las repetidas (la misma dirección puede venir varias veces)
         const unique = list.filter((a, i) => list.findIndex((b) => formatAddress(b) === formatAddress(a)) === i);
-        // Primero las de la ciudad que se ha escrito ("... Barcelona")
         const lower = text.toLowerCase();
         unique.sort((a, b) => Number(lower.includes(b.city.toLowerCase())) - Number(lower.includes(a.city.toLowerCase())));
         setResults(unique.slice(0, 6));

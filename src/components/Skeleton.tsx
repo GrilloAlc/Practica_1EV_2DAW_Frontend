@@ -1,13 +1,9 @@
 import './Skeleton.css';
 
-// Cajas grises con la forma de lo que se está cargando: la lista de casas (Propiedades), la ficha de una casa
-// (PropertyDetail y el formulario del panel) y las tablas (tickets y páginas del panel)
-
 function GreyBar({ width = '100%', height = 14, className = '' }: { width?: string | number; height?: number; className?: string }) {
   return <span className={'skeleton ' + className} style={{ width, height }} />;
 }
 
-// Anuncio horizontal del listado
 function PropertyCardSkeleton() {
   return (
     <div className="skeleton-card" aria-hidden="true">
@@ -36,7 +32,6 @@ export function PropertyListSkeleton({ count = 3 }: { count?: number }) {
   );
 }
 
-// Ficha de una casa
 export function DetailSkeleton() {
   return (
     <div role="status" aria-label="Cargando la casa">
@@ -57,7 +52,6 @@ export function DetailSkeleton() {
   );
 }
 
-// Filas de una tabla
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
     <div className="skeleton-table" role="status" aria-label="Cargando">

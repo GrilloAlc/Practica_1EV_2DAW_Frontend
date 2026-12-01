@@ -4,7 +4,6 @@ import './MortgageCalculator.css';
 
 const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
 
-// Cuota mensual con el sistema francés (cuota fija)
 function monthlyPayment(loan: number, yearlyRate: number, years: number) {
   const months = years * 12;
   const rate = yearlyRate / 100 / 12;

@@ -3,10 +3,7 @@ import './NotFound.css';
 import Logo from '../components/Logo';
 import { PHONE, PHONE_HREF } from '../utils/company';
 
-// Página de error (errorElement en App.tsx): sale cuando algo falla al pintar una página, (en vez del mensaje técnico de React Router).
-// Lo más habitual es tener abierta una versión antigua de la web tras publicar otra: recargar lo arregla
 function ErrorPage() {
-  // El detalle queda en la consola para quien tenga que arreglarlo
   console.error(useRouteError());
 
   return (

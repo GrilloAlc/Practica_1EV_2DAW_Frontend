@@ -1,5 +1,3 @@
-/* ---------- Menú superior ---------- */
-
 .navbar {
   position: sticky;
   top: 0;
@@ -46,7 +44,6 @@
   color: var(--tinta);
 }
 
-/* La sección en la que estás: raya color vino bajo el enlace */
 .navbar-links a.active::after,
 .navbar-secondary.active::after {
   content: '';
@@ -134,8 +131,6 @@
   }
 }
 
-/* Teléfono: logo y zona del usuario en una sola fila, y el menú debajo (dos filas en vez de tres).
-   "Salir" pasa a la página del perfil (se llega tocando el círculo con la inicial) */
 @media (max-width: 600px) {
   .navbar-inner {
     gap: 0 12px;

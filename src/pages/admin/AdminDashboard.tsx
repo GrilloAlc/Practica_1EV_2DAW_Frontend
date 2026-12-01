@@ -9,11 +9,9 @@ import { formatDate, formatDateTime, formatNumber, priorityClass, priorityLabels
 import type { Ticket, TicketStats, User } from '../../types';
 import { TableSkeleton } from '../../components/Skeleton';
 
-// Con menos casos que estos, un porcentaje engaña ("83 %" de 6 tickets): solo se enseña la cifra
 const MIN_FOR_PERCENT = 20;
 
 function AdminDashboard() {
-  // Fechas y agente en la URL (?desde=2026-11-01&hasta=2026-11-30&agente=<id>): así se puede volver o compartir
   const [searchParams, setSearchParams] = useSearchParams();
   const from = searchParams.get('desde') || '';
   const to = searchParams.get('hasta') || '';
@@ -31,12 +29,9 @@ function AdminDashboard() {
   const [error, setError] = useState('');
   const [rangeError, setRangeError] = useState('');
 
-  // Lo que espera agente o reapertura no depende de las fechas: se pide una vez
   useEffect(() => {
-    // El backend filtra los resueltos con petición de reapertura y los tickets sin agente
     Promise.all([getTicketsPage({ unassigned: true, limit: 10 }), getTicketsPage({ status: 'RESUELTO', reopenRequested: true, limit: 10 })]).then(
       ([unassignedPage, reopenPage]) => {
-        // Los cerrados sin agente ya no esperan a nadie (el backend no permite excluir un estado)
         setUnassigned(unassignedPage.data.filter((t) => t.status !== 'CERRADO'));
         setUnassignedTotal(unassignedPage.pagesData.total);
         setReopen(reopenPage.data);
@@ -44,11 +39,9 @@ function AdminDashboard() {
       (err) => setError(getErrorMessage(err)),
     );
     getAllUsers({ role: 'AGENTE' }).then(setAgentList, () => setAgentList([]));
-    // Usuarios por rol: el backend no la filtra por fechas
     getUserStats().then(setUserStats, () => setUserStats(null));
   }, []);
 
-  // Cifras que cambian con las fechas (y con el agente, las de tickets)
   useEffect(() => {
     let current = true;
     const range = { from: from || undefined, to: to || undefined };
@@ -62,7 +55,6 @@ function AdminDashboard() {
         if (current) setError(getErrorMessage(err));
       },
     );
-    // Datos de apoyo: si fallan, el resumen principal se sigue viendo
     Promise.all([getDashboard(range), getTicketsByAgent(range), getPropertyStats(range)]).then(
       ([dash, byAgent, props]) => {
         if (!current) return;
@@ -85,7 +77,6 @@ function AdminDashboard() {
       if (values[k]) params.set(k, values[k]);
       else params.delete(k);
     }
-    // No deja aplicar un rango al revés
     const newFrom = params.get('desde');
     const newTo = params.get('hasta');
     if (newFrom && newTo && newFrom > newTo) {
@@ -101,7 +92,6 @@ function AdminDashboard() {
   const agentName = agentList.find((a) => a._id === agentId)?.name;
   const roleTotal = (role: string) => userStats?.roles.find((r) => r._id === role)?.total ?? 0;
 
-  // Tickets por estado, en el orden del ciclo de vida, enlazados a la lista filtrada
   const statusBars: BarItem[] = stats
     ? [
         { label: 'Abiertos', value: stats.abiertos, to: '/admin/tickets?estado=ABIERTO', color: 'status-abierto' },
@@ -174,8 +164,6 @@ function AdminDashboard() {
 
       {stats && (
         <>
-          {/* Cifras clave ordenadas por urgencia. El bloque en vino es lo que hay que hacer ya:
-              tickets sin agente (o, si se filtra por agente, sus pendientes). Cada cifra lleva a su lista */}
           <section className="admin-kpis" aria-label="Cifras clave">
             {!agentId && (
               <Link to="/admin/tickets?agente=sin-asignar" className="admin-kpi admin-kpi-main">
@@ -202,7 +190,6 @@ function AdminDashboard() {
           </section>
 
           <div className="admin-grid">
-            {/* Columna principal: lo que hay que hacer hoy */}
             <div className="admin-col">
               <section className="admin-panel" aria-labelledby="admin-status-title">
                 <div className="admin-panel-head">
@@ -264,7 +251,6 @@ function AdminDashboard() {
               )}
             </div>
 
-            {/* Columna lateral: equipo y catálogo, en bloques de piedra */}
             <aside className="admin-col admin-col-side" aria-label="Equipo y catálogo">
               {agentBars.length > 0 && (
                 <section className="admin-panel admin-panel-tint" aria-labelledby="admin-agents-title">
@@ -303,13 +289,11 @@ function AdminDashboard() {
   );
 }
 
-// "2026-11-05" → "5/11/2026"
 function formatDay(day: string) {
   const [y, m, d] = day.split('-');
   return `${Number(d)}/${Number(m)}/${y}`;
 }
 
-// Tabla compacta para los bloques del resumen: código, asunto con su cliente debajo, prioridad y fecha
 function TicketTable({ tickets, label }: { tickets: Ticket[]; label: string }) {
   return (
     <div className="admin-table-wrap">
@@ -338,17 +322,11 @@ function TicketTable({ tickets, label }: { tickets: Ticket[]; label: string }) {
 interface BarItem {
   label: string;
   value: number;
-  // Texto pequeño debajo del nombre ("3 abiertos")
   detail?: string;
-  // Si existe, el nombre es un enlace (por ejemplo, a la lista filtrada)
   to?: string;
-  // Clase con el color de la barra (los estados usan el mismo color que en las tablas)
   color?: string;
 }
 
-// Barras del resumen (tickets por estado, por agente, casas y usuarios): nombre a la izquierda, barra en vino y la cifra al final.
-// Cada barra es proporcional al valor más alto; las cifras van siempre escritas, así no depende del color.
-// Es una lista (<ul>) con texto real: los lectores de pantalla la leen como "Abiertos, 12 de 40"
 function BarList({ items, total, label }: { items: BarItem[]; total?: number; label: string }) {
   const max = Math.max(1, ...items.map((i) => i.value));
   const sum = total ?? items.reduce((s, i) => s + i.value, 0);

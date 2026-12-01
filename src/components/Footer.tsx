@@ -4,7 +4,6 @@ import Logo from './Logo';
 import { useAuth } from '../context/useAuth';
 import { EMAIL, PHONE, PHONE_HREF } from '../utils/company';
 
-// Pie de todas las páginas públicas (lo pinta PublicLayout en App.tsx): enlaces, contacto y textos legales
 function Footer() {
   const { user } = useAuth();
   const isCustomer = !user || user.role === 'CLIENTE';

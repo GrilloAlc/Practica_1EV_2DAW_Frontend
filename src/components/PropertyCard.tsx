@@ -5,15 +5,12 @@ import { useAuth } from '../context/useAuth';
 import { formatNumber, formatPrice, operationLabel } from '../utils/labels';
 import { coverPhoto, propertyPhotos, photoSrc, photoSrcSet } from '../utils/photos';
 
-// Anuncio en horizontal, como en los portales: foto a la izquierda y datos a la derecha
 function PropertyCard({ property, priority = false }: { property: Property; priority?: boolean }) {
   const { user } = useAuth();
   const detailUrl = `/propiedades/${property._id}`;
   const contactUrl = `/mis-tickets/nuevo?casa=${property._id}&asunto=` + encodeURIComponent(('Consulta sobre: ' + property.title).slice(0, 200));
-  // La ficha recibe la casa para pintarla al instante y que la foto "vuele" hasta ella
   const linkState = { property };
   const photoCount = propertyPhotos(property).length;
-  // Preguntar abre una consulta: solo visitantes y clientes
   const canAsk = (!user || user.role === 'CLIENTE') && property.status !== 'Vendida' && property.status !== 'Alquilada';
 
   return (

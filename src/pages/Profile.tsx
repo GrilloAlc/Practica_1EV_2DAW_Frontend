@@ -12,7 +12,6 @@ function Profile() {
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
 
-  // Igual que "Salir" del menú: primero se va al inicio y después se cierra la sesión
   function handleLogout() {
     navigate('/', { replace: true, flushSync: true });
     logout();
@@ -22,7 +21,6 @@ function Profile() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  // Cambiar la contraseña
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
@@ -57,7 +55,6 @@ function Profile() {
     setSaving(false);
   }
 
-  // PUT /users/me/password: el backend comprueba que la actual es correcta
   async function handlePassword(e: SyntheticEvent) {
     e.preventDefault();
     if (passwordSaving) return;
@@ -144,7 +141,6 @@ function Profile() {
       </form>
       </div>
 
-      {/* En el teléfono "Salir" no cabe en el menú: está aquí (y también en el ordenador) */}
       <section className="profile-session" aria-labelledby="profile-session-title">
         <h2 id="profile-session-title" className="form-box-title">Sesión</h2>
         <p>

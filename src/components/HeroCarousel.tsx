@@ -7,9 +7,6 @@ import type { Property } from '../types';
 
 const AUTOPLAY_MS = 6000;
 
-// Carrusel de la portada: una casa a pantalla completa cada vez.
-// Pasa solo cada 6 segundos, se puede pausar y se para si el ratón o el foco están encima.
-// El paso a la siguiente casa lo marca la barra de progreso: cuando termina de llenarse, avanza.
 function HeroCarousel({ properties }: { properties: Property[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -19,7 +16,6 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
 
   if (total === 0) return null;
 
-  // "% total" por si la lista cambia de tamaño y el índice se queda fuera
   const active = index % total;
 
   function showSlide(next: number) {
@@ -61,8 +57,6 @@ function HeroCarousel({ properties }: { properties: Property[] }) {
         ))}
       </div>
 
-      {/* Solo la foto: el nombre y el precio de cada casa los lee el lector de pantalla en su enlace.
-          Encima, abajo a la derecha, los botones para pasar de casa y pausar */}
       {total > 1 && (
           <div className="hero-carousel-controls">
             <button type="button" onClick={() => showSlide(active - 1)} aria-label="Casa anterior">

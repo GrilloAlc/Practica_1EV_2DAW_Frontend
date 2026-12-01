@@ -1,4 +1,3 @@
-/* Nueva consulta: formulario y ayuda al lado */
 .new-ticket {
   display: grid;
   grid-template-columns: minmax(0, 720px) 320px;
@@ -11,7 +10,6 @@
   background: var(--acento-suave);
 }
 
-/* La casa por la que se pregunta, encima del formulario */
 .new-ticket-property {
   display: flex;
   align-items: center;

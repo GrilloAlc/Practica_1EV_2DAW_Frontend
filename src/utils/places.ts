@@ -1,4 +1,3 @@
-// Dirección real elegida de las sugerencias
 export interface FoundAddress {
   street: string;
   number: string;
@@ -13,8 +12,6 @@ export function formatAddress(a: FoundAddress) {
   return `${a.street}${a.number ? ' ' + a.number : ''}, ${a.postalCode ? a.postalCode + ' ' : ''}${a.city} (${a.province})`;
 }
 
-
-// Las dos primeras cifras del código postal indican la provincia
 const PROVINCES: Record<string, string> = {
   '01': 'Álava', '02': 'Albacete', '03': 'Alicante', '04': 'Almería', '05': 'Ávila', '06': 'Badajoz',
   '07': 'Illes Balears', '08': 'Barcelona', '09': 'Burgos', '10': 'Cáceres', '11': 'Cádiz', '12': 'Castellón',
@@ -27,14 +24,12 @@ const PROVINCES: Record<string, string> = {
   '48': 'Bizkaia', '49': 'Zamora', '50': 'Zaragoza', '51': 'Ceuta', '52': 'Melilla',
 };
 
-// Las provincias en orden alfabético, para el filtro del listado
 const PROVINCE_NAMES = Object.values(PROVINCES).sort((a, b) => a.localeCompare(b, 'es'));
 
 export function provinceFromPostalCode(postalCode: string) {
   return PROVINCES[postalCode.slice(0, 2)] || '';
 }
 
-// Respuesta de Photon (buscador de direcciones de OpenStreetMap): https://photon.komoot.io
 interface PhotonFeature {
   geometry: { coordinates: [number, number] };
   properties: {
@@ -51,7 +46,6 @@ interface PhotonFeature {
   };
 }
 
-// Solo España: mismos límites de latitud y longitud que valida el backend
 const SPAIN_BBOX = '-18,27,5,44';
 
 function toAddress(feature: PhotonFeature): FoundAddress | null {
@@ -71,8 +65,6 @@ function toAddress(feature: PhotonFeature): FoundAddress | null {
   };
 }
 
-// Busca direcciones reales en España a partir de un texto.
-// Con "near" salen antes los resultados cercanos a ese punto.
 export async function searchAddresses(text: string, signal?: AbortSignal, near?: { lat: number; lng: number }) {
   let url = `https://photon.komoot.io/api/?q=${encodeURIComponent(text)}&limit=${near ? 15 : 8}&bbox=${SPAIN_BBOX}`;
   if (near) url += `&lat=${near.lat}&lon=${near.lng}`;
@@ -81,8 +73,6 @@ export async function searchAddresses(text: string, signal?: AbortSignal, near?:
   return (data.features as PhotonFeature[]).map(toAddress).filter((a): a is FoundAddress => a !== null);
 }
 
-// Quita tildes, mayúsculas y palabras como "calle" o "de" para comparar nombres de calle
-// ("Calle de Alcalá" y "Calle Alcalá" son la misma)
 function simplifyStreet(text: string) {
   const skip = ['calle', 'c', 'avenida', 'av', 'avda', 'plaza', 'pl', 'paseo', 'de', 'del', 'la', 'el', 'los', 'las', 'en', "d'", 'carrer', 'rua'];
   return text
@@ -94,12 +84,9 @@ function simplifyStreet(text: string) {
     .join(' ');
 }
 
-// Busca el portal exacto (calle + número) para colocar bien el punto en el mapa.
-// Devuelve null si OpenStreetMap no tiene ese número en esa calle.
 export async function findExactAddress(a: FoundAddress, signal?: AbortSignal) {
   const number = a.number.trim().toLowerCase();
   if (!number) return null;
-  // Sin código postal: una calle larga tiene varios y el de la calle elegida puede no ser el del portal
   const list = await searchAddresses(`${a.street} ${number}, ${a.city}`, signal, a);
   return list.find((b) =>
     b.number.toLowerCase() === number &&
@@ -107,10 +94,6 @@ export async function findExactAddress(a: FoundAddress, signal?: AbortSignal) {
     b.city === a.city,
   ) || null;
 }
-
-// Ciudades para las sugerencias del buscador.
-// El backend filtra por ciudad exacta ("Málaga" no es "malaga"), así que lo que se escribe se convierte al
-// nombre con el que se guardan las casas: sin importar mayúsculas ni tildes y con algunos nombres alternativos.
 
 export const CITIES = [
   'A Coruña', 'Adeje', 'Albacete', 'Alcobendas', 'Alicante', 'Almería', 'Altea', 'Andratx', 'Ávila', 'Badajoz',
@@ -124,7 +107,6 @@ export const CITIES = [
   'Vitoria-Gasteiz', 'Zamora', 'Zaragoza',
 ];
 
-// Otros nombres con los que se busca una ciudad (o un barrio que pertenece a otro municipio)
 const ALIASES: Record<string, string> = {
   'la coruna': 'A Coruña',
   coruna: 'A Coruña',
@@ -154,7 +136,6 @@ const ALIASES: Record<string, string> = {
   xabia: 'Jávea',
 };
 
-// "Málaga" → "malaga"; "Donostia / San Sebastián" → "donostia san sebastian"
 function simplifyCityName(text: string) {
   return text
     .toLowerCase()
@@ -167,8 +148,6 @@ function simplifyCityName(text: string) {
 const CITY_BY_SIMPLE_NAME = new Map(CITIES.map((c) => [simplifyCityName(c), c]));
 const SMALL_WORDS = ['de', 'del', 'la', 'las', 'los', 'el', 'y', 'des', 'a'];
 
-// Nombre de la ciudad tal y como está guardado. Si no se conoce y está escrito todo en minúsculas,
-// se pone mayúscula al inicio de cada palabra; si ya trae mayúsculas ("Sant Sadurní d'Anoia"), se deja igual
 export function correctCityName(input: string) {
   const text = input.trim().replace(/\s+/g, ' ');
   if (!text) return '';
@@ -186,17 +165,12 @@ export function correctCityName(input: string) {
     .join(' ');
 }
 
-// ---------- Campo "Zona" del listado: una ciudad, una provincia o un código postal en el mismo campo ----------
-
 const PROVINCE_SUFFIX = ' (provincia)';
 
-// Sugerencias del campo: las ciudades y, después, las provincias marcadas como tales
 export function zoneSuggestions() {
   return [...CITIES, ...PROVINCE_NAMES.map((p) => p + PROVINCE_SUFFIX)];
 }
 
-// Texto escrito → filtros del backend. 5 números = código postal; "X (provincia)" o una provincia que no es
-// ciudad = provincia; lo demás, ciudad
 export function zoneFromText(input: string): { city: string; province: string; postalCode: string } {
   const text = input.trim();
   const none = { city: '', province: '', postalCode: '' };
@@ -208,7 +182,6 @@ export function zoneFromText(input: string): { city: string; province: string; p
   return { ...none, city: correctCityName(text) };
 }
 
-// Filtros de la URL → texto del campo
 export function zoneToText(city: string | null, province: string | null, postalCode: string | null) {
   if (city) return correctCityName(city);
   if (province) return province + PROVINCE_SUFFIX;

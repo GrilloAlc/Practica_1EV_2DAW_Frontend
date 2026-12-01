@@ -1,4 +1,3 @@
-/* Casa del listado: foto grande a la izquierda y texto a la derecha, separadas por rayas finas */
 
 .property-card {
   display: grid;
@@ -48,7 +47,6 @@
   color: var(--tinta);
 }
 
-/* Cuántas fotos tiene: invita a abrir la ficha */
 .property-card-count {
   position: absolute;
   right: 14px;

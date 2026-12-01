@@ -1,6 +1,3 @@
-/* Nosotros: titular grande, una foto a todo lo ancho, las tres promesas como manifiesto,
-   preguntas frecuentes y contacto sin cajas */
-
 .about-inner {
   max-width: 1320px;
   margin: 0 auto;
@@ -29,8 +26,6 @@
   color: var(--pizarra);
 }
 
-/* Foto a sangre, de borde a borde, después de las promesas. Aparece al llegar a ella con un fundido
-   y un ligero acercamiento; quien prefiere menos movimiento la ve ya puesta */
 .about-photo {
   height: min(68vh, 680px);
   min-height: 280px;
@@ -46,7 +41,6 @@
   object-fit: cover;
 }
 
-/* Manifiesto: cada promesa en Bodoni grande y, al lado, qué significa */
 .about-manifesto {
   padding-top: clamp(64px, 9vw, 128px);
   padding-bottom: clamp(64px, 9vw, 128px);
@@ -163,7 +157,6 @@
   color: var(--pizarra);
 }
 
-/* Contacto: tipográfico, con el teléfono en grande. Se queda en su sitio al bajar (sin sticky) */
 .about-contact > p {
   margin: 8px 0 24px;
   color: var(--pizarra);

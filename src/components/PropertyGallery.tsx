@@ -9,17 +9,13 @@ interface GalleryProps {
   badge?: string;
 }
 
-// Fotos que se ven a la vez en el mosaico del ordenador. El resto, en la galería a pantalla completa
 const PHOTOS_IN_MOSAIC = 5;
 
-// Galería de la ficha: en el ordenador, un mosaico con la portada grande; en el móvil, un carrusel que se
-// pasa con el dedo. Cualquier foto abre el visor a pantalla completa.
 function PropertyGallery({ photos, title, badge }: GalleryProps) {
   const [open, setOpen] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
   const total = photos.length;
 
-  // Carrusel del móvil: el contador sigue a la foto que se está viendo
   function handleScroll(e: React.UIEvent<HTMLDivElement>) {
     const el = e.currentTarget;
     const index = Math.round(el.scrollLeft / Math.max(el.clientWidth, 1));
@@ -63,8 +59,6 @@ function PropertyGallery({ photos, title, badge }: GalleryProps) {
   );
 }
 
-// Visor a pantalla completa: flechas del teclado, deslizar con el dedo, miniaturas y Esc para cerrar.
-// Es un <dialog>: el foco se queda dentro mientras está abierto y vuelve a la foto al cerrarlo
 function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: number; title: string; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
@@ -72,9 +66,6 @@ function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: 
   const [index, setIndex] = useState(start);
   const total = photos.length;
 
-  // Se abre al montarse y se cierra al desmontarse (al cerrar, el foco vuelve a la foto que lo abrió).
-  // No se escucha el evento "close" del <dialog>: en desarrollo React monta dos veces y ese evento,
-  // que llega tarde, cerraría el visor nada más abrirlo. Esc se recoge con "cancel"
   useEffect(() => {
     const dialog = dialogRef.current;
     const previous = document.activeElement as HTMLElement | null;
@@ -85,8 +76,6 @@ function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: 
     };
   }, []);
 
-  // La anterior y la siguiente se cargan ya, para que el paso de una a otra sea inmediato.
-  // La miniatura de la foto actual se mantiene a la vista
   useEffect(() => {
     for (const i of [index + 1, index - 1]) {
       const img = new Image();
@@ -138,7 +127,6 @@ function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: 
       <div
         className="lightbox-stage"
         onClick={(e) => {
-          // Un toque fuera de la foto cierra el visor
           if (e.target === e.currentTarget) close();
         }}
         onTouchStart={(e) => {

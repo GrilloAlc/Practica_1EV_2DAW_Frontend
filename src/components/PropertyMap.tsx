@@ -3,7 +3,6 @@ import './PropertyMap.css';
 const TILE = 256;
 const ZOOM = 16;
 
-// Posición en píxeles del mapa mundial de OpenStreetMap a un zoom dado (proyección Mercator)
 function toPixels(lat: number, lng: number, zoom: number) {
   const scale = TILE * 2 ** zoom;
   const latRad = (lat * Math.PI) / 180;
@@ -13,8 +12,6 @@ function toPixels(lat: number, lng: number, zoom: number) {
   };
 }
 
-// Mapa pequeño de la zona, hecho con las teselas de OpenStreetMap (sin librerías ni claves).
-// Se pintan 5 x 3 teselas alrededor del punto y el punto queda en el centro. Al pulsarlo se abre el mapa completo
 function PropertyMap({ lat, lng, href, label }: { lat: number; lng: number; href: string; label: string }) {
   const center = toPixels(lat, lng, ZOOM);
   const centerTileX = Math.floor(center.x / TILE);

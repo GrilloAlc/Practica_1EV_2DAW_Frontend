@@ -4,8 +4,6 @@ import type { Property } from '../types';
 import { formatPrice, operationLabel } from '../utils/labels';
 import { coverPhoto, propertyPhotos, photoSrc, photoSrcSet } from '../utils/photos';
 
-// Tarjeta pequeña de una casa (foto, precio, título y lugar). Se usa en "Otras casas en…" de la ficha
-// (PropertyDetail), que le pasa cada casa que ha pedido a la API con getProperties
 function PropertyCardSmall({ property }: { property: Property }) {
   const url = `/propiedades/${property._id}`;
   const count = propertyPhotos(property).length;

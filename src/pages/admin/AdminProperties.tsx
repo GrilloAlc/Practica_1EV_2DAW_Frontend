@@ -12,28 +12,22 @@ import type { Page, Property } from '../../types';
 
 const PER_PAGE = 50;
 
-// Casas del catálogo para el admin: activas y desactivadas (50 por página), con filtros de visibilidad,
-// estado, tipo y ciudad que aplica el backend
 function AdminProperties() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [result, setResult] = useState<{ key: string; page: Page<Property> } | null>(null);
-  // Cambios hechos desde la lista (estado y activa o no), para no tener que volver a pedirla
   const [statusChanges, setStatusChanges] = useState<Record<string, string>>({});
   const [activeChanges, setActiveChanges] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [city, setCity] = useState(searchParams.get('ciudad') || '');
-  // Pregunta de la ventana "¿Seguro que…?" (null: no hay ventana abierta)
   const [question, setQuestion] = useState<Question | null>(null);
-  // Aviso que deja el formulario al guardar ("Casa guardada")
   const saved = (location.state as { saved?: string } | null)?.saved;
 
   const key = searchParams.toString();
   const status = searchParams.get('estado') || '';
   const type = searchParams.get('tipo') || '';
-  // Visibilidad: '' todas, 'true' publicadas, 'false' desactivadas
   const visibility = searchParams.get('visibles') || '';
   const page = Math.max(1, Math.floor(Number(searchParams.get('pagina'))) || 1);
 
@@ -70,7 +64,6 @@ function AdminProperties() {
     setSearchParams(params, { replace: true });
   }
 
-  // Desactivar pide confirmación; volver a activar se hace directamente
   function toggleActive(property: Property, active: boolean) {
     if (!active) {
       saveActive(property, active);
@@ -85,7 +78,6 @@ function AdminProperties() {
     });
   }
 
-  // DELETE /properties/:id (la desactiva) o PUT /properties/:id/reactivate
   async function saveActive(property: Property, active: boolean) {
     setBusy(property._id);
     try {
@@ -102,7 +94,6 @@ function AdminProperties() {
     setBusy(null);
   }
 
-  // PUT /properties/:id/status: cambia solo el estado. Vendida y alquilada piden confirmación
   function changeStatus(property: Property, newStatus: string) {
     if (newStatus !== 'Vendida' && newStatus !== 'Alquilada') {
       saveStatus(property, newStatus);

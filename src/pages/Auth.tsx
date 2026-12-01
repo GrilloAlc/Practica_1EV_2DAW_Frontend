@@ -16,7 +16,6 @@ function Auth() {
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  // Si se llega aquí porque la sesión caducó o la cuenta se desactivó, se explica (una sola vez)
   const [ended] = useState(() => sessionStorage.getItem(SESSION_EXPIRED_FLAG));
   useEffect(() => {
     sessionStorage.removeItem(SESSION_EXPIRED_FLAG);
@@ -58,8 +57,6 @@ function Auth() {
           ? await login(cleanEmail, password)
           : await register({ name: name.trim(), email: cleanEmail, password, phone: phone.trim() || undefined });
 
-      // Vuelve a la página que pedía antes del login si es para su rol; si no, a su página de inicio.
-      // replace: así Atrás no vuelve al formulario de acceso. Tras crear la cuenta se da la bienvenida
       navigate(pageAfterLogin(location.state?.from || ended || undefined, loggedUser.role), {
         replace: true,
         state: mode === 'register' ? { welcome: loggedUser.name } : undefined,
@@ -124,7 +121,6 @@ function Auth() {
                 <input name="phone" type="tel" autoComplete="tel" placeholder="600 000 000" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </label>
             )}
-            {/* El botón va fuera de la etiqueta: dentro, la etiqueta se asociaría al botón y no al campo */}
             <div className="auth-password">
               <label className="field">
                 Contraseña

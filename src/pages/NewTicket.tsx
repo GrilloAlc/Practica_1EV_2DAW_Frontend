@@ -16,17 +16,13 @@ function NewTicket() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const propertyId = searchParams.get('casa');
-  // Si se viene de crear la cuenta (se pidió una consulta sin sesión), se da la bienvenida
   const welcome = (useLocation().state as { welcome?: string } | null)?.welcome;
 
-  // El asunto puede venir ya escrito desde una casa (?asunto=...)
   const [subject, setSubject] = useState((searchParams.get('asunto') || '').slice(0, 200));
   const [category, setCategory] = useState(
     TICKET_CATEGORIES.includes(searchParams.get('categoria') || '') ? searchParams.get('categoria')! : 'CONSULTA_PROPIEDAD',
   );
   const [description, setDescription] = useState('');
-  // Categorías válidas según el backend (GET /tickets/options)
-  // Categorías: las da el backend (getTicketOptions). Mientras llegan, o si falla, las de utils/labels.ts
   const [categories, setCategories] = useState(TICKET_CATEGORIES);
   useEffect(() => {
     getTicketOptions()
@@ -37,7 +33,6 @@ function NewTicket() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
 
-  // Si se pregunta por una casa, se enseña cuál es (y su enlace va en la consulta para el agente)
   useEffect(() => {
     if (!propertyId) return;
     let current = true;
@@ -46,7 +41,6 @@ function NewTicket() {
         if (current) setProperty(p);
       },
       () => {
-        // Si la casa ya no está publicada, la consulta se puede escribir igual
       },
     );
     return () => {
@@ -55,7 +49,6 @@ function NewTicket() {
   }, [propertyId]);
 
   const link = property ? `${window.location.origin}/propiedades/${property._id}` : '';
-  // La consulta no guarda a qué casa se refiere: el enlace se añade al final del texto
   const finalDescription = description.trim() + (property ? `\n\nCasa: ${property.title}\n${link}` : '');
 
   async function handleSubmit(e: SyntheticEvent) {
@@ -77,7 +70,6 @@ function NewTicket() {
     setSending(true);
     try {
       const ticket = await createTicket({ subject: subject.trim(), description: finalDescription, category });
-      // La consulta se abre con un aviso de que ha llegado bien
       navigate('/mis-tickets/' + ticket._id, { replace: true, state: { created: true } });
     } catch (err) {
       setError(getErrorMessage(err));
@@ -85,7 +77,6 @@ function NewTicket() {
     }
   }
 
-  // Lo que se puede escribir: el máximo menos lo que ocupa el enlace de la casa
   const maxLength = MAX_DESCRIPTION - (finalDescription.length - description.trim().length);
 
   return (

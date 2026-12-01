@@ -3,15 +3,11 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { homeForRole } from '../utils/redirect';
 
-// Rutas privadas (en App.tsx): solo deja pasar si hay sesión (useAuth) y el rol está en "roles".
-// Sin sesión manda a /acceso; con otro rol enseña un aviso. Las páginas de dentro se descargan al abrirlas
-// (lazy en App.tsx): mientras llegan se ve "Cargando…"
 function ProtectedRoute({ roles }: { roles?: string[] }) {
   const { user } = useAuth();
   const location = useLocation();
 
   if (!user) {
-    // Guarda la página que pedía para volver a ella tras el login
     return <Navigate to="/acceso" state={{ from: location.pathname + location.search }} replace />;
   }
 

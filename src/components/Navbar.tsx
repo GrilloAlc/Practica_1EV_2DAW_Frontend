@@ -3,25 +3,19 @@ import './Navbar.css';
 import Logo from './Logo';
 import { useAuth } from '../context/useAuth';
 
-// Menú de arriba de todas las páginas públicas (lo pinta PublicLayout en App.tsx).
-// Enseña Comprar, Alquilar, Todas y Nosotros, y a la derecha lo de cada rol y el usuario con sesión (useAuth)
 function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const [searchParams] = useSearchParams();
 
-  // Primero se sale a la portada y después se cierra la sesión: si se hiciera al revés, la página privada
-  // en la que se estaba pediría volver a entrar. flushSync hace que el cambio de página se aplique ya
   function handleLogout() {
     navigate('/', { replace: true, flushSync: true });
     logout();
   }
 
-  // Comprar y Alquilar son el mismo listado con distinto filtro: se marca el que está activo
   const inListing = pathname === '/propiedades';
   const status = searchParams.get('status');
-  // Las consultas son de los clientes (los visitantes entran primero como clientes)
   const isCustomer = !user || user.role === 'CLIENTE';
 
   return (

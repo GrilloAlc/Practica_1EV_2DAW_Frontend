@@ -1,5 +1,3 @@
-/* Barra de rango con dos tiradores (precio, metros): pista fina en línea, tramo elegido en vino */
-
 .range {
   min-width: 0;
   margin: 0 0 24px;
@@ -32,7 +30,6 @@
   height: 44px;
 }
 
-/* Pista y tramo elegido, dibujados detrás de los dos inputs */
 .range-track::before,
 .range-track::after {
   content: '';
@@ -70,7 +67,6 @@
   outline: none;
 }
 
-/* Solo los tiradores reciben el ratón o el dedo, así los dos inputs superpuestos no se estorban */
 .range-track input::-webkit-slider-thumb {
   width: 22px;
   height: 22px;

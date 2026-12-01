@@ -1,26 +1,18 @@
 import { useEffect, useRef } from 'react';
 import './ConfirmDialog.css';
 
-// Lo que pregunta la ventana y qué hacer si se acepta
 export interface Question {
   title: string;
   message: string;
   confirmLabel: string;
-  // Acciones que no tienen vuelta atrás fácil (cerrar, desactivar): botón en vino
   danger?: boolean;
   onConfirm: () => void;
 }
 
-// Ventana "¿Seguro que…?" antes de las acciones importantes. Se usa en la ficha del ticket (cerrar, rechazar
-// la reapertura) y en el panel (desactivar una casa o un usuario, marcar como vendida, cambiar el rol).
-// Cada página guarda la pregunta en un useState y la pinta así:
-//   {question && <ConfirmDialog question={question} onClose={() => setQuestion(null)} />}
-// Es un <dialog> del navegador: showModal() lo abre encima de todo y Esc lo cierra
 function ConfirmDialog({ question, onClose }: { question: Question; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
 
-  // Al aparecer se abre y el foco va a "Cancelar" (así un Enter sin querer no ejecuta la acción)
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();

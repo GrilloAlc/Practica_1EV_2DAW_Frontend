@@ -62,7 +62,6 @@
   text-underline-offset: 3px;
 }
 
-/* Dirección elegida */
 .address-chosen {
   display: flex;
   flex-wrap: wrap;

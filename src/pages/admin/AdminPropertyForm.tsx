@@ -20,7 +20,6 @@ const emptyForm = {
   area: '',
 };
 
-// Una dirección de foto por línea; se aceptan rutas de la web (/images/...) y direcciones https://
 function parsePhotos(text: string) {
   return [...new Set(text.split(/\s+/).map((p) => p.trim()).filter(Boolean))];
 }
@@ -31,31 +30,22 @@ function isValidPhoto(url: string) {
 
 function AdminPropertyForm() {
   const { id } = useParams();
-  // Con id se edita una propiedad, sin id se crea una nueva. Otra casa = formulario nuevo
   return <PropertyForm key={id || 'nueva'} id={id} />;
 }
 
 function PropertyForm({ id }: { id?: string }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(emptyForm);
-  // Fotos, una por línea. La primera es la portada
   const [photosText, setPhotosText] = useState('');
-  // Dirección real elegida en el buscador (con sus coordenadas)
   const [address, setAddress] = useState<FoundAddress | null>(null);
-  // Dirección guardada antes, sin coordenadas: hay que volver a buscarla
   const [oldAddress, setOldAddress] = useState('');
-  // Punto y código postal de la calle elegida, para volver a ellos si no se encuentra el número
   const streetPin = useRef<Pick<FoundAddress, 'lat' | 'lng' | 'postalCode' | 'province'> | null>(null);
-  // Dirección con el número recién escrito, pendiente de buscar su portal
   const [numberToFind, setNumberToFind] = useState<FoundAddress | null>(null);
-  // '' = sin comprobar, 'buscando', 'portal' = punto en el número exacto, 'calle' = punto en la calle
   const [pin, setPin] = useState<'' | 'buscando' | 'portal' | 'calle'>('');
   const [loading, setLoading] = useState(Boolean(id));
   const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
-  // Error del servidor al guardar (abajo, junto al botón)
   const [error, setError] = useState('');
-  // Errores de cada campo, todos a la vez, debajo de su campo
   const [errors, setErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
@@ -72,7 +62,6 @@ function PropertyForm({ id }: { id?: string }) {
           price: String(p.price),
           area: p.area ? String(p.area) : '',
         });
-        // Solo las fotos guardadas (sin la de respaldo del tipo)
         setPhotosText(p.image || (p.images && p.images.length) ? propertyPhotos(p).join('\n') : '');
         const a = p.address;
         if (a.coordinates) {
@@ -95,7 +84,6 @@ function PropertyForm({ id }: { id?: string }) {
     };
   }, [id]);
 
-  // Al cambiar el número se busca ese portal (espera a que se deje de escribir)
   useEffect(() => {
     if (!numberToFind) return;
     const wanted = numberToFind;
@@ -108,8 +96,6 @@ function PropertyForm({ id }: { id?: string }) {
         if ((err as Error).name === 'AbortError') return;
       }
       const point = found || streetPin.current;
-      // Solo si el número sigue siendo el mismo que se buscó.
-      // El portal puede tener otro código postal que el tramo de calle elegido.
       setAddress((cur) => {
         if (!cur || !point || cur.number !== wanted.number) return cur;
         const moved = { ...cur, lat: point.lat, lng: point.lng };
@@ -148,10 +134,8 @@ function PropertyForm({ id }: { id?: string }) {
     }
   }
 
-  // Actualiza el campo según el name del input
   function handleChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     setForm({ ...form, [e.target.name]: e.target.value });
-    // Al corregir un campo desaparece su error
     if (errors[e.target.name as keyof FieldErrors]) setErrors({ ...errors, [e.target.name]: undefined });
   }
 
@@ -165,7 +149,6 @@ function PropertyForm({ id }: { id?: string }) {
     setPhotosText(photos.filter((p) => p !== url).join('\n'));
   }
 
-  // Comprueba todos los campos a la vez y devuelve los errores de cada uno
   function validate(price: number, area: number | undefined): FieldErrors {
     const found: FieldErrors = {};
     if (!form.title.trim()) found.title = 'Escribe un título.';
@@ -174,7 +157,6 @@ function PropertyForm({ id }: { id?: string }) {
     if (area !== undefined && (!Number.isFinite(area) || area <= 0)) found.area = 'Tiene que ser mayor que cero, o quedarse vacía.';
     const wrongPhoto = photos.find((ph) => !isValidPhoto(ph));
     if (wrongPhoto) found.photos = `Esta no es una dirección válida: ${wrongPhoto}. Usa direcciones que empiecen por https:// o por /images/.`;
-    // La dirección tiene que ser real: elegida de las sugerencias y con código postal de 5 dígitos
     if (pin === 'buscando') found.address = 'Espera un momento: se está buscando el número en el mapa.';
     else if (!address) found.address = 'Busca la dirección y elígela de la lista de sugerencias.';
     else if (!/^[0-9]{5}$/.test(address.postalCode)) found.postalCode = 'El código postal tiene 5 números.';
@@ -191,7 +173,6 @@ function PropertyForm({ id }: { id?: string }) {
     setError('');
     const first = FIELD_ORDER.find((f) => found[f]);
     if (first) {
-      // Lleva al primer campo con error
       const el = document.getElementById(fieldId(first));
       (el?.matches('input, textarea, select') ? el : el?.querySelector<HTMLElement>('input') || el)?.focus();
       return;
@@ -204,7 +185,6 @@ function PropertyForm({ id }: { id?: string }) {
       status: form.status,
       price,
       ...(area !== undefined ? { area } : {}),
-      // image: la portada; images: todas las fotos, la portada primero
       image: photos[0] || '',
       images: photos,
       address: {
@@ -233,7 +213,6 @@ function PropertyForm({ id }: { id?: string }) {
 
   const rent = isRentStatus(form.status);
 
-  // La casa tal y como quedaría, para la vista previa de la derecha
   const preview: Property = {
     _id: id || 'nueva',
     title: form.title.trim() || 'Título del anuncio',
@@ -397,7 +376,6 @@ function PropertyForm({ id }: { id?: string }) {
           </div>
         </form>
 
-        {/* Vista previa: cómo se verá el anuncio en el listado, mientras se escribe */}
         <aside className="admin-preview" aria-label="Vista previa del anuncio">
           <p className="admin-preview-label">Vista previa del anuncio</p>
           <div className="admin-preview-photo">
@@ -423,14 +401,12 @@ function PropertyForm({ id }: { id?: string }) {
 type FieldName = 'title' | 'description' | 'price' | 'area' | 'photos' | 'address' | 'postalCode';
 type FieldErrors = Partial<Record<FieldName, string>>;
 
-// Orden de los campos en pantalla: el primero con error recibe el foco
 const FIELD_ORDER: FieldName[] = ['title', 'description', 'price', 'area', 'photos', 'address', 'postalCode'];
 
 function fieldId(name: FieldName) {
   return 'propiedad-' + name;
 }
 
-// Mensaje de error debajo de un campo, enlazado con aria-describedby
 function FieldError({ name, errors }: { name: FieldName; errors: FieldErrors }) {
   if (!errors[name]) return null;
   return <span className="field-message" id={fieldId(name) + '-error'}>{errors[name]}</span>;

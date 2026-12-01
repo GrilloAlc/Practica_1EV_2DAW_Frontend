@@ -6,15 +6,11 @@ interface RangeSliderProps {
   min: number;
   max: number;
   step: number;
-  // [mínimo, máximo]. En los extremos no se filtra: min = "desde 0" y max = "sin límite"
   value: [number, number];
   onChange: (value: [number, number]) => void;
-  // Cómo se escribe cada valor ("250.000 €", "120 m²")
   format: (n: number) => string;
 }
 
-// Barra con dos tiradores para elegir un mínimo y un máximo. Son dos <input type="range"> nativos
-// superpuestos: se usan con el teclado (flechas, Inicio, Fin) y los lectores de pantalla los leen solos
 function RangeSlider({ label, min, max, step, value, onChange, format }: RangeSliderProps) {
   const id = 'rango-' + label.toLowerCase().replace(/[^a-z]+/g, '-');
   const [low, high] = value;

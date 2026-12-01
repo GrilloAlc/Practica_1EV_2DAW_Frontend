@@ -24,13 +24,9 @@ import {
   statusLabel,
 } from '../utils/labels';
 
-// Estados que puede poner el agente asignado (el backend no le deja abrir ni cerrar). El admin, todos
 const AGENT_STATUSES = ['EN_CURSO', 'PENDIENTE_CLIENTE', 'RESUELTO'];
-// El backend admite mensajes de hasta 2000 caracteres
 const MAX_MESSAGE = 2000;
 
-// Convierte en enlaces las direcciones web de un texto (por ejemplo, la de la casa por la que se pregunta).
-// Los enlaces a esta misma web se abren en la misma pestaña
 function addLinks(text: string): ReactNode[] {
   const parts = text.split(/(https?:\/\/[^\s<>"']+)/g);
   return parts.map((part, i) => {
@@ -55,14 +51,11 @@ function addLinks(text: string): ReactNode[] {
 
 function TicketDetail() {
   const { id } = useParams();
-  // Otra consulta = página nueva: no se mezclan mensajes ni errores de la anterior
   return <TicketPage key={id} id={id!} />;
 }
 
 function TicketPage({ id }: { id: string }) {
   const { user } = useAuth();
-  // Estados, prioridades y categorías: los da el backend (getTicketOptions).
-  // Mientras llegan, o si falla, se usan las listas de utils/labels.ts
   const [options, setOptions] = useState<TicketOptions>({ categories: TICKET_CATEGORIES, priorities: TICKET_PRIORITIES, statuses: TICKET_STATUSES });
   useEffect(() => {
     getTicketOptions()
@@ -72,7 +65,6 @@ function TicketPage({ id }: { id: string }) {
   const location = useLocation();
   const isCustomer = user!.role === 'CLIENTE';
   const isAdmin = user!.role === 'ADMIN';
-  // Recién enviada desde "Nueva consulta": se confirma que ha llegado
   const justCreated = Boolean((location.state as { created?: boolean } | null)?.created);
 
   const [ticket, setTicket] = useState<Ticket | null>(null);
@@ -84,12 +76,9 @@ function TicketPage({ id }: { id: string }) {
   const [loadStatus, setLoadStatus] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  // Acción en curso: mientras tanto los botones no se pueden volver a pulsar
   const [busy, setBusy] = useState(false);
-  // Pregunta de la ventana "¿Seguro que…?" (null: no hay ventana abierta)
   const [question, setQuestion] = useState<Question | null>(null);
 
-  // El ticket llega con sus mensajes y su historial de estados en una sola petición
   useEffect(() => {
     let current = true;
     getTicket(id).then(
@@ -126,7 +115,6 @@ function TicketPage({ id }: { id: string }) {
     };
   }, [isAdmin]);
 
-  // 403: la consulta es de otra persona. 404: no existe (o el enlace está mal). Otro error: se muestra el del servidor
   if (loadError) {
     const backText = isCustomer ? 'Ver mis consultas' : 'Volver a la lista';
     const notFound = loadStatus === 404 || (loadStatus === 500 && !/^[0-9a-f]{24}$/i.test(id));
@@ -167,7 +155,6 @@ function TicketPage({ id }: { id: string }) {
     );
   }
 
-  // Vuelve a pedir el ticket para tener los mensajes, el estado y el historial al día
   async function reloadTicket() {
     const data = await getTicket(id);
     setTicket(data.ticket);
@@ -175,7 +162,6 @@ function TicketPage({ id }: { id: string }) {
     setHistory(data.history);
   }
 
-  // Ejecuta una acción con los botones bloqueados y recarga el ticket al terminar
   async function runAction(action: () => Promise<unknown>, done?: string) {
     if (busy) return;
     setBusy(true);
@@ -191,7 +177,6 @@ function TicketPage({ id }: { id: string }) {
     setBusy(false);
   }
 
-  // Cerrar pide confirmación; el resto de estados se cambian directamente
   function changeStatus(status: string) {
     const save = () => runAction(() => updateStatus(id, status), 'Estado actualizado.');
     if (status !== 'CERRADO') {
@@ -213,7 +198,6 @@ function TicketPage({ id }: { id: string }) {
     await runAction(() => reopenTicket(id), 'Hemos recibido tu petición. Te avisaremos cuando la revisemos.');
   }
 
-  // El admin rechaza la petición de reapertura: el ticket sigue resuelto
   function rejectReopen() {
     setQuestion({
       title: '¿Rechazar la reapertura?',
@@ -232,7 +216,6 @@ function TicketPage({ id }: { id: string }) {
     setNotice('');
     try {
       await addMessage(ticket!, text);
-      // El mensaje ya está enviado: se vacía aunque falle la recarga, para no mandarlo dos veces
       setReply('');
       await reloadTicket().catch(() => undefined);
     } catch (err) {
@@ -242,14 +225,12 @@ function TicketPage({ id }: { id: string }) {
   }
 
   const closed = ticket.status === 'CERRADO';
-  // El cliente no escribe en una consulta resuelta: o pide reabrirla o confirma el cierre
   const canReply = !closed && !(isCustomer && ticket.status === 'RESUELTO');
 
   return (
     <main className="page">
       <title>{`${ticket.code} · ${ticket.subject} · CataHome`}</title>
       {question && <ConfirmDialog question={question} onClose={() => setQuestion(null)} />}
-      {/* ".." vuelve a la lista de la que se viene */}
       <p className="breadcrumb"><Link to=".." relative="path">{isCustomer ? 'Volver a mis consultas' : 'Volver a la lista'}</Link></p>
 
       <div className="ticket-head">
@@ -257,7 +238,6 @@ function TicketPage({ id }: { id: string }) {
           <p className="ticket-meta">
             <span className={'status-badge status-' + ticket.status.toLowerCase()}>{statusLabel(ticket.status, isCustomer)}</span>
             <span className="cell-code">{ticket.code}</span>
-            {/* El cliente habla de "consultas" (femenino); agentes y administración, de "tickets" */}
             <span>{isCustomer ? 'Creada' : 'Creado'} el {formatDate(ticket.createdAt)}</span>
             {ticket.updatedAt && <span>{isCustomer ? 'Actualizada' : 'Actualizado'} el {formatDateTime(ticket.updatedAt)}</span>}
           </p>
@@ -298,7 +278,6 @@ function TicketPage({ id }: { id: string }) {
         <section className="ticket-box">
           <h2>Conversación</h2>
 
-          {/* La descripción de la consulta se muestra como primer mensaje */}
           <div className="ticket-message">
             <span className="avatar" aria-hidden="true">{ticket.customer.name.charAt(0).toUpperCase()}</span>
             <div>
@@ -362,7 +341,6 @@ function TicketPage({ id }: { id: string }) {
             <dt>Cliente</dt>
             <dd>{ticket.customer.name}</dd>
 
-            {/* La prioridad y el agente son cosa del equipo: el cliente no los ve (el backend tampoco se los manda) */}
             {!isCustomer && (
               <>
                 <dt>Prioridad</dt>
@@ -410,7 +388,6 @@ function TicketPage({ id }: { id: string }) {
             )}
           </dl>
 
-          {/* Historial de estados: lo ven el cliente, el agente asignado y el admin. El más reciente arriba */}
           <section className="ticket-history" aria-labelledby="ticket-history-title">
             <h3 id="ticket-history-title">Historial de estados</h3>
             {history.length === 0 ? (

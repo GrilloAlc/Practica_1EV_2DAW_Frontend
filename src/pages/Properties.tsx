@@ -18,7 +18,6 @@ const OPERATIONS = [
   { value: 'Disponible para alquilar', label: 'Alquilar' },
 ];
 
-// Orden que se elige en pantalla → parámetros orderBy y orden del backend
 const SORTS: Record<string, Pick<PropertyFilters, 'orderBy' | 'orden'>> = {
   newest: { orderBy: 'createdAt', orden: 'desc' },
   price_asc: { orderBy: 'price', orden: 'asc' },
@@ -26,18 +25,14 @@ const SORTS: Record<string, Pick<PropertyFilters, 'orderBy' | 'orden'>> = {
   area_desc: { orderBy: 'area', orden: 'desc' },
 };
 
-// Resultados ya cargados por búsqueda. Al volver atrás desde una ficha se pintan al momento
-// y la foto puede volver a su sitio en el listado.
 const resultsCache = new Map<string, Page<Property>>();
 
-// Número de página de la URL: 1 si no hay o no es un número válido
 function pageFromUrl(value: string | null) {
   const n = Math.floor(Number(value));
   return Number.isFinite(n) && n > 1 ? n : 1;
 }
 
 function Properties() {
-  // Los filtros aplicados se guardan en la URL: así funcionan Atrás, los enlaces del menú y compartir una búsqueda
   const [searchParams, setSearchParams] = useSearchParams();
   const [showFilters, setShowFilters] = useState(false);
 
@@ -51,7 +46,6 @@ function Properties() {
 
   const status = searchParams.get('status') || '';
   const type = searchParams.get('type') || '';
-  // La ciudad de la URL también se corrige ("malaga" → "Málaga"), por si llega de un enlace escrito a mano
   const appliedCity = correctCityName(searchParams.get('city') || '');
   const sort = SORTS[searchParams.get('sort') || ''] ? searchParams.get('sort')! : 'newest';
   const page = pageFromUrl(searchParams.get('page'));
@@ -86,11 +80,8 @@ function Properties() {
     };
   }, [searchParams, attempt]);
 
-  // Mientras llega la búsqueda nueva se dejan los resultados anteriores, algo apagados
   const loading = results?.key !== cacheKey && error?.key !== cacheKey;
   const waiting = loading && !results;
-  // El backend (Render, plan gratuito) se duerme y la primera petición puede tardar ~30 s:
-  // si la carga pasa de 5 segundos se enseña un aviso en vez de un esqueleto que no avanza
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!(waiting)) return;
@@ -105,7 +96,6 @@ function Properties() {
   const total = failed ? 0 : results?.page.pagesData.total ?? 0;
   const totalPages = Math.max(1, results?.page.pagesData.totalPages || 1);
 
-  // Cambia solo los valores indicados de la URL (si están vacíos se quitan)
   function updateFilters(changes: Record<string, string>) {
     const params = new URLSearchParams(searchParams);
     for (const key in changes) {
@@ -136,7 +126,6 @@ function Properties() {
 
       <h1 className="page-title">{heading}</h1>
 
-      {/* Comprar, Alquilar y Todas ya están en el menú de arriba; aquí se cambia desde el filtro "Operación" */}
       <div className="properties-bar">
         <button
           type="button"
@@ -162,7 +151,6 @@ function Properties() {
       </div>
 
       <div className="properties-layout">
-        {/* El formulario se vuelve a crear cuando cambia la URL (Atrás, enlaces del menú…), así nunca enseña filtros viejos */}
         <FiltersForm
           key={cacheKey}
           open={showFilters}
@@ -233,7 +221,6 @@ function Properties() {
   );
 }
 
-// Escalas de las barras de precio y superficie. En el extremo derecho no hay límite
 interface Scale {
   min: number;
   max: number;
@@ -243,7 +230,6 @@ const SALE_SCALE: Scale = { min: 0, max: 3_000_000, step: 25_000 };
 const RENT_SCALE: Scale = { min: 0, max: 6_000, step: 100 };
 const AREA_SCALE: Scale = { min: 0, max: 600, step: 10 };
 
-// Valores de la URL → posición de los tiradores (dentro de la escala)
 function rangeFromUrl(from: string | null, to: string | null, scale: Scale): [number, number] {
   const clamp = (v: string | null, fallback: number) => {
     const n = Number(v);
@@ -252,7 +238,6 @@ function rangeFromUrl(from: string | null, to: string | null, scale: Scale): [nu
   return [clamp(from, scale.min), clamp(to, scale.max)];
 }
 
-// Posición de los tiradores → parámetros de la URL. En los extremos no se filtra
 function rangeToUrl([low, high]: [number, number], scale: Scale, name: 'price' | 'area') {
   return {
     [name + 'Min']: low > scale.min ? String(low) : '',
@@ -266,13 +251,11 @@ interface FiltersFormProps {
   onClear: () => void;
 }
 
-// Filtros del listado. Empiezan con lo que hay en la URL y se aplican al pulsar "Ver resultados"
 function FiltersForm({ open, onApply, onClear }: FiltersFormProps) {
   const [searchParams] = useSearchParams();
   const [status, setStatus] = useState(searchParams.get('status') || '');
   const rent = status === 'Disponible para alquilar';
   const [type, setType] = useState(searchParams.get('type') || '');
-  // Zona: ciudad, provincia o código postal en un solo campo
   const [zone, setZone] = useState(zoneToText(searchParams.get('city'), searchParams.get('province'), searchParams.get('postalCode')));
   const prices = rent ? RENT_SCALE : SALE_SCALE;
   const [price, setPrice] = useState(() => rangeFromUrl(searchParams.get('priceMin'), searchParams.get('priceMax'), rent ? RENT_SCALE : SALE_SCALE));
@@ -281,7 +264,6 @@ function FiltersForm({ open, onApply, onClear }: FiltersFormProps) {
 
   function handleSubmit(e: SyntheticEvent) {
     e.preventDefault();
-    // Solo números pero no 5: parece un código postal mal escrito
     if (/^\d+$/.test(zone.trim()) && !/^\d{5}$/.test(zone.trim())) {
       setError('El código postal tiene 5 números, por ejemplo 28013.');
       return;
@@ -308,7 +290,6 @@ function FiltersForm({ open, onApply, onClear }: FiltersFormProps) {
         <select
           value={status}
           onChange={(e) => {
-            // Venta y alquiler tienen escalas de precio distintas: al cambiar, el precio vuelve a "cualquiera"
             const next = e.target.value;
             setStatus(next);
             const scale = next === 'Disponible para alquilar' ? RENT_SCALE : SALE_SCALE;

@@ -15,7 +15,6 @@ const PER_PAGE = 20;
 const PHONE_PATTERN = /^[+\d][\d\s-]{5,19}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Qué ventana está abierta: crear, editar o cambiar la contraseña de un usuario
 type Dialog = { kind: 'create' } | { kind: 'edit'; user: User } | { kind: 'password'; user: User } | null;
 
 function AdminUsers() {
@@ -29,7 +28,6 @@ function AdminUsers() {
   const [search, setSearch] = useState(searchParams.get('correo') || searchParams.get('nombre') || '');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [reload, setReload] = useState(0);
-  // Pregunta de la ventana "¿Seguro que…?" (null: no hay ventana abierta)
   const [question, setQuestion] = useState<Question | null>(null);
 
   const key = searchParams.toString() + '|' + reload;
@@ -71,14 +69,12 @@ function AdminUsers() {
     setSearchParams(params, { replace: true });
   }
 
-  // Con @ se busca por correo; si no, por nombre
   function searchUsersByText(text: string) {
     const value = text.trim();
     const byEmail = value.includes('@');
     updateFilters({ nombre: byEmail ? '' : value, correo: byEmail ? value : '', pagina: '' });
   }
 
-  // PUT /users/:id/role, con confirmación: un rol nuevo cambia lo que esa persona puede ver y hacer
   function updateRole(u: User, newRole: string) {
     setQuestion({
       title: `¿Cambiar el rol de ${u.name}?`,
@@ -100,7 +96,6 @@ function AdminUsers() {
     setBusy(null);
   }
 
-  // PUT /users/:id/activate o /deactivate. Desactivar pide confirmación
   function toggleActive(u: User) {
     if (!u.isActive) {
       saveActive(u);
@@ -127,7 +122,6 @@ function AdminUsers() {
     setBusy(null);
   }
 
-  // GET /users/:id antes de editar, para partir de los datos actuales y no de los de la lista
   async function openEdit(u: User) {
     setBusy(u._id);
     try {
@@ -299,7 +293,6 @@ function AdminUsers() {
   );
 }
 
-// POST /users: cuenta nueva con el rol elegido (por defecto, agente)
 function CreateUserDialog({ onClose, onDone }: { onClose: () => void; onDone: (name: string) => void }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -364,7 +357,6 @@ function CreateUserDialog({ onClose, onDone }: { onClose: () => void; onDone: (n
   );
 }
 
-// PUT /users/:id: nombre y teléfono de otra persona
 function EditUserDialog({ user, onClose, onDone }: { user: User; onClose: () => void; onDone: (user: User) => void }) {
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone || '');
@@ -405,7 +397,6 @@ function EditUserDialog({ user, onClose, onDone }: { user: User; onClose: () => 
   );
 }
 
-// PUT /users/:id/password: contraseña nueva para otra persona (o para el propio admin, desde su perfil)
 function PasswordDialog({ user, onClose, onDone }: { user: Pick<User, '_id' | 'name'>; onClose: () => void; onDone: () => void }) {
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -458,7 +449,6 @@ function PasswordFields({ password, repeat, onPassword, onRepeat }: { password: 
 
 interface FormDialogProps {
   title: string;
-  // Texto bajo el título (opcional)
   intro?: ReactNode;
   submitLabel: string;
   busy?: boolean;
@@ -468,9 +458,6 @@ interface FormDialogProps {
   children: ReactNode;
 }
 
-// Ventana con un formulario corto de esta página (nuevo usuario, cambiar rol, nueva contraseña).
-// Es un <dialog> del navegador: showModal() lo abre encima de todo y Esc lo cierra.
-// Se pinta solo mientras está abierta: {open && <FormDialog … />}
 function FormDialog({ title, intro, submitLabel, busy, error, onSubmit, onClose, children }: FormDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -478,7 +465,6 @@ function FormDialog({ title, intro, submitLabel, busy, error, onSubmit, onClose,
     const dialog = ref.current;
     const previous = document.activeElement as HTMLElement | null;
     if (dialog && !dialog.open) dialog.showModal();
-    // El foco va al primer campo del formulario
     dialog?.querySelector<HTMLElement>('input, select, textarea')?.focus();
     return () => {
       if (dialog?.open) dialog.close();

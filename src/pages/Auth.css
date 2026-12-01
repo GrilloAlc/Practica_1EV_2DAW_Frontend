@@ -1,4 +1,3 @@
-/* Acceso: foto a un lado, formulario editorial al otro */
 
 .auth {
   display: grid;
@@ -65,7 +64,6 @@
   color: var(--acento);
 }
 
-/* Pestañas en serif, como el buscador del inicio */
 .auth-tabs {
   display: flex;
   gap: 28px;
@@ -111,7 +109,6 @@
   margin-top: 8px;
 }
 
-/* Mostrar u ocultar la contraseña: a la derecha, a la altura de la etiqueta del campo */
 .auth-password {
   position: relative;
 }
@@ -163,8 +160,6 @@
   }
 }
 
-/* Teléfono: la foto se queda en una franja con el logo y la frase corta, para que el formulario
-   empiece en la primera pantalla */
 @media (max-width: 600px) {
   .auth-side {
     gap: 20px;

@@ -11,15 +11,11 @@ import HeroCarousel from '../components/HeroCarousel';
 import SearchBar from '../components/SearchBar';
 import type { Property } from '../types';
 
-// Ciudades de "Dónde buscar". Cuántas casas tiene cada una lo dice el backend (total de la búsqueda por ciudad);
-// las que no tienen ninguna no se enseñan
 const PLACES = ['Madrid', 'Barcelona', 'Palma', 'Valencia', 'Sevilla', 'Marbella', 'Málaga', 'San Sebastián', 'Alcobendas', 'Bilbao', 'Ibiza', 'Sitges'];
 
-// Casas ya cargadas: al volver al inicio se pintan al momento
 let homeCache: { cover: Property[]; latest: Property[] } | null = null;
 let placesCache: { city: string; total: number }[] | null = null;
 
-// Las casas con galería completa (6 fotos o más) delante; el resto, después y en su orden
 function withFullGalleryFirst(list: Property[]) {
   const full = list.filter((p) => propertyPhotos(p).length >= 6);
   const rest = list.filter((p) => propertyPhotos(p).length < 6);
@@ -33,8 +29,6 @@ function Home() {
   const [loading, setLoading] = useState(!homeCache);
   const [loadFailed, setLoadFailed] = useState(false);
   const [places, setPlaces] = useState(placesCache);
-  // El backend (Render, plan gratuito) se duerme y la primera petición puede tardar ~30 s:
-  // si la carga pasa de 5 segundos se enseña un aviso en vez de un esqueleto que no avanza
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!(loading)) return;
@@ -44,14 +38,11 @@ function Home() {
       setSlow(false);
     };
   }, [loading]);
-  // Escribir una consulta es cosa de clientes (los visitantes entran primero)
   const canAsk = !user || user.role === 'CLIENTE';
 
   useEffect(() => {
     async function load() {
       try {
-        // En portada, las 5 casas en venta más caras; en "Recién llegadas", las 4 más nuevas que no estén en portada.
-        // Primero las que tienen la galería completa (6 fotos o más, todas de la misma casa)
         const [expensive, newest] = await Promise.all([
           getProperties({ status: 'En venta', orderBy: 'price', orden: 'desc', limit: 50 }),
           getProperties({ orderBy: 'createdAt', orden: 'desc', limit: 50 }),
@@ -64,7 +55,6 @@ function Home() {
         setLatest(homeCache.latest);
         setLoadFailed(false);
       } catch {
-        // Si el servidor falla no se dice que no hay casas: se avisa del error
         if (!homeCache) setLoadFailed(true);
       }
       setLoading(false);
@@ -72,7 +62,6 @@ function Home() {
     load();
   }, []);
 
-  // "Dónde buscar": el total de casas de cada ciudad (una petición pequeña por ciudad, limit=1)
   useEffect(() => {
     if (placesCache) return;
     let current = true;
@@ -95,7 +84,6 @@ function Home() {
   return (
     <main className="home">
       <title>CataHome · Casas en venta y alquiler, elegidas con calma</title>
-      {/* Primera pantalla: la frase, el buscador y la casa de portada caben juntos, sin bajar */}
       <div className="home-first">
       <section className="home-hero">
         <div className="home-hero-main">
@@ -121,7 +109,6 @@ function Home() {
       {loading ? <div className="home-cover-skeleton skeleton" aria-hidden="true" /> : <HeroCarousel properties={cover} />}
       </div>
 
-      {/* Dónde buscar: las ciudades como una carta, con su número real de casas */}
       {(places === null || places.length > 0) && (
         <section className="home-places" aria-labelledby="home-places-title" aria-busy={places === null}>
           <div className="home-places-head">
@@ -153,7 +140,6 @@ function Home() {
         </section>
       )}
 
-      {/* Comprar y Alquilar ya están en el menú y en el buscador: aquí, hablar con una persona */}
       <section className="home-talk" aria-labelledby="home-talk-title">
         <div>
           <h2 id="home-talk-title">¿Prefieres hablarlo con alguien?</h2>

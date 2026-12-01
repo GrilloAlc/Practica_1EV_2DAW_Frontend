@@ -5,7 +5,6 @@ import './SearchBar.css';
 import { PROPERTY_TYPES, formatNumber } from '../utils/labels';
 import { CITIES, correctCityName } from '../utils/places';
 
-// Topes de precio: en venta, el precio total; en alquiler, lo que se paga al mes
 const SALE_CAPS = [200000, 300000, 500000, 750000, 1000000, 2000000, 5000000];
 const RENT_CAPS = [800, 1200, 1500, 2000, 3000, 5000];
 
@@ -14,9 +13,6 @@ const OPERATIONS = [
   { value: 'Disponible para alquilar', label: 'Alquilar' },
 ];
 
-// Buscador del inicio: Comprar o Alquilar, ciudad, tipo y precio máximo.
-// No llama a la API: al pulsar "Buscar casas" abre el listado (/propiedades) con esos filtros en la dirección,
-// y es la página Propiedades la que pide las casas al backend
 function SearchBar() {
   const navigate = useNavigate();
   const [status, setStatus] = useState('En venta');
@@ -30,7 +26,6 @@ function SearchBar() {
     const params = new URLSearchParams();
     params.set('status', status);
     if (type) params.set('type', type);
-    // "malaga" → "Málaga": el backend busca la ciudad tal cual está escrita
     const cityName = correctCityName(city);
     if (cityName) params.set('city', cityName);
     if (priceMax) params.set('priceMax', priceMax);
