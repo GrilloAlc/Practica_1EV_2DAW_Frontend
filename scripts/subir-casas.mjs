@@ -5,15 +5,12 @@
 //   npm run subir-casas              → pide el correo y la contraseña de un ADMIN y las sube
 //   npm run subir-casas -- --prueba  → solo comprueba el archivo y lo que se subiría, sin entrar ni subir nada
 //   npm run subir-casas -- --api http://localhost:3000/api   → contra otro backend
-//   npm run subir-casas -- --actualizar-fotos   → cambia las fotos (y, si viene, el título o la descripción) de las
-//                                                 casas ya publicadas según scripts/fotos-nuevas.json. Con --prueba solo
-//                                                 enseña lo que cambiaría
 //
 // También se pueden pasar las credenciales con las variables ADMIN_EMAIL y ADMIN_PASSWORD.
 // No sube dos veces la misma casa: si ya hay una activa en la misma calle, número y ciudad, la salta.
 // Así, si se corta a medias, se puede volver a lanzar y sigue por donde iba.
 //
-// Fotos: en casas.json y en fotos-nuevas.json cada casa lleva sus fotos en un texto (image), separadas por espacios
+// Fotos: en casas.json cada casa lleva sus fotos en un texto (image), separadas por espacios
 // y con la portada primero. Al backend se manda image con la portada e images con la lista de todas.
 
 import { readFileSync } from 'node:fs';
@@ -25,7 +22,6 @@ const PARALLEL = 4;
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--prueba');
-const fixPhotos = args.includes('--actualizar-fotos');
 const apiIndex = args.indexOf('--api');
 const API = (apiIndex >= 0 ? args[apiIndex + 1] : DEFAULT_API).replace(/\/$/, '');
 
@@ -153,107 +149,9 @@ async function loginAdmin() {
   return { token, me };
 }
 
-// --actualizar-fotos: scripts/fotos-nuevas.json es una lista de { _id, image, title?, description? }.
-// A cada casa publicada con ese _id se le cambian las fotos (y el texto si viene); el resto de datos se envía igual
-async function updatePhotos(existing) {
-  let changes;
-  try {
-    changes = JSON.parse(readFileSync(new URL('./fotos-nuevas.json', import.meta.url), 'utf8'));
-  } catch {
-    console.error('No se encuentra scripts/fotos-nuevas.json.');
-    return 1;
-  }
-  // El backend tiene que guardar la lista de fotos (campo images); si no, cada casa se quedaría con una sola foto
-  if (existing.length && !Array.isArray(existing[0].images)) {
-    console.error('El backend publicado todavía no tiene el campo images. No se ha cambiado nada.');
-    return 1;
-  }
-  const byId = new Map(existing.map((p) => [p._id, p]));
-  const toFix = changes.map((c) => ({ c, p: byId.get(c._id) })).filter((x) => x.p);
-  const missing = changes.length - toFix.length;
-
-  // Ninguna foto puede repetirse entre casas
-  const seen = new Map();
-  for (const { c } of toFix) {
-    for (const url of c.image.split(/\s+/).filter(Boolean)) {
-      const k = url.split('?')[0];
-      if (seen.has(k)) {
-        console.error(`La foto ${k} está en dos casas (${seen.get(k)} y ${c._id}). Revisa fotos-nuevas.json.`);
-        return 1;
-      }
-      seen.set(k, c._id);
-    }
-  }
-
-  const texts = toFix.filter(({ c, p }) => (c.title && c.title !== p.title) || (c.description && c.description !== p.description)).length;
-  console.log(`\nfotos-nuevas.json: ${changes.length} casas. Publicadas y encontradas: ${toFix.length}${missing ? ` (${missing} no están publicadas)` : ''}.`);
-  console.log(`  Fotos distintas: ${seen.size}, ninguna repetida. Casas con texto nuevo: ${texts}.`);
-  for (const { c, p } of toFix.slice(0, 6)) {
-    console.log(`  · ${p.title}${c.title && c.title !== p.title ? ` → ${c.title}` : ''} · ${c.image.split(/\s+/).length} fotos`);
-  }
-  if (dryRun || toFix.length === 0) {
-    console.log(dryRun ? '\nModo prueba: no se ha cambiado nada.' : '\nNo hay nada que cambiar.');
-    return 0;
-  }
-
-  let session;
-  try {
-    session = await loginAdmin();
-  } catch (err) {
-    console.error('No se ha podido iniciar sesión: ' + err.message);
-    return 1;
-  }
-  const answer = await ask(`\n¿Cambiar las fotos de ${toFix.length} casas como ${session.me.name}? (s/n) `);
-  if (answer.toLowerCase() !== 's') {
-    console.log('No se ha cambiado nada.');
-    return 0;
-  }
-
-  let ok = 0;
-  let next = 0;
-  const failed = [];
-  async function worker() {
-    while (next < toFix.length) {
-      const { c, p } = toFix[next++];
-      const body = {
-        title: c.title || p.title,
-        description: c.description || p.description,
-        type: p.type,
-        status: p.status,
-        address: p.address,
-        price: p.price,
-        area: p.area,
-        ...photoFields(c.image),
-      };
-      try {
-        await withRetries(() => request('PUT', '/properties/' + p._id, { token: session.token, body }));
-        ok++;
-      } catch (err) {
-        failed.push(`${p.title}: ${err.message}`);
-      }
-      const done = ok + failed.length;
-      if (done % 25 === 0 || done === toFix.length) console.log(`  ${done} de ${toFix.length}`);
-    }
-  }
-  await Promise.all(Array.from({ length: PARALLEL }, worker));
-  console.log(`\nActualizadas ${ok} de ${toFix.length}.`);
-  if (failed.length) console.log(failed.map((f) => '  ✗ ' + f).join('\n'));
-  return failed.length === 0 ? 0 : 1;
-}
-
 // Devuelve el código de salida: 0 si todo ha ido bien.
 // (Se evita process.exit(): en Windows a veces falla si quedan conexiones abiertas)
 async function main() {
-  if (fixPhotos) {
-    console.log(`Backend: ${API}\nDespertando el backend (puede tardar hasta 1 minuto)…`);
-    try {
-      return updatePhotos(await existingProperties());
-    } catch (err) {
-      console.error('No se ha podido leer el backend: ' + err.message);
-      return 1;
-    }
-  }
-
   let casas;
   try {
     casas = JSON.parse(readFileSync(new URL('./casas.json', import.meta.url), 'utf8'));

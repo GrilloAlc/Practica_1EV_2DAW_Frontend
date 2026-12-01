@@ -84,8 +84,7 @@ npm run subir-casas               # pide el correo y la contraseña de un ADMIN 
 - Si se corta a medias, se puede volver a lanzar: no sube dos veces la misma dirección.
 
 **Galería:** cada casa guarda la portada en `image` y todas sus fotos en `images` (la portada primero).
-En `casas.json` y `fotos-nuevas.json` van en un solo texto separadas por espacios, y el script las reparte en los
-dos campos al subirlas. `npm run subir-casas -- --actualizar-fotos` cambia las fotos de las casas ya publicadas.
+En `casas.json` van en un solo texto separadas por espacios, y el script las reparte en los dos campos al subirlas.
 
 ## Variables de entorno
 

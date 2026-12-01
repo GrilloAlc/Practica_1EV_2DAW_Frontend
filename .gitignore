@@ -29,5 +29,3 @@ dist-ssr
 .impeccable/
 .unslop-ui/
 
-# Fotos generadas para subir-casas --actualizar-fotos (se usa una vez)
-scripts/fotos-nuevas.json
