@@ -50,8 +50,8 @@ export interface TicketFilters {
   agentName?: string;
   unassigned?: boolean;
   reopenRequested?: boolean;
-  // El backend ordena siempre por prioridad (y, dentro de cada una, lo más nuevo primero):
-  // 'desc' alta primero (lo normal) o 'asc' baja primero
+  // Orden: con sortBy 'prioridad' por prioridad; sin sortBy, por fecha. 'desc' de más a menos, 'asc' al revés
+  sortBy?: 'prioridad';
   order?: 'asc' | 'desc';
   page?: number;
   limit?: number;

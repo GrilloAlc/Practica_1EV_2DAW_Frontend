@@ -66,12 +66,13 @@ async function request(method: string, url: string, body?: unknown): Promise<any
   }
 
   if (!res.ok) {
-    // Token caducado: se borra la sesión y se vuelve a la página de acceso, que explica por qué
+    // Token caducado (dura 2 horas): se borra la sesión y se recarga la misma página, ya sin sesión.
+    // Si era una página pública se ve normal; si era privada, ProtectedRoute manda a /acceso, que explica por qué
     if (res.status === 401 && token) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       sessionStorage.setItem(SESSION_EXPIRED_FLAG, 'si');
-      window.location.assign('/acceso');
+      window.location.reload();
     }
     let message = DEFAULT_ERROR;
     if (data && typeof data === 'object' && data.message) {

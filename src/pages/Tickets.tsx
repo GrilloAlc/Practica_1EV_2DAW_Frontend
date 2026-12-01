@@ -12,10 +12,11 @@ import { TableSkeleton } from '../components/Skeleton';
 
 const PER_PAGE = 20;
 
-// El backend ordena por prioridad (y, dentro de cada una, lo más nuevo primero): solo se elige el sentido
-const SORTS: Record<string, Pick<TicketFilters, 'order'>> = {
-  'prioridad-alta': { order: 'desc' },
-  'prioridad-baja': { order: 'asc' },
+// Orden de la lista del agente y del admin (sortBy=prioridad en GET /tickets).
+// El cliente no ve la prioridad de sus consultas: su lista va en el orden del backend
+const SORTS: Record<string, Pick<TicketFilters, 'sortBy' | 'order'>> = {
+  'prioridad-alta': { sortBy: 'prioridad', order: 'desc' },
+  'prioridad-baja': { sortBy: 'prioridad', order: 'asc' },
 };
 
 // Lista compartida por cliente, agente y admin. Las columnas cambian según el rol.
@@ -63,13 +64,13 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
     let current = true;
     getTicketsPage({
       status: status || undefined,
-      priority: priority ? Number(priority) : undefined,
+      priority: priority && !isCustomer ? Number(priority) : undefined,
       category: category || undefined,
       customerName: customerName || undefined,
       agentName: agentName && agentName !== 'sin-asignar' ? agentName : undefined,
       unassigned: agentName === 'sin-asignar',
       reopenRequested: reopenOnly,
-      ...SORTS[sort],
+      ...(isCustomer ? {} : SORTS[sort]),
       page,
       limit: PER_PAGE,
     }).then(
@@ -85,7 +86,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
     return () => {
       current = false;
     };
-  }, [key, status, priority, category, customerName, agentName, reopenOnly, sort, page, attempt]);
+  }, [key, isCustomer, status, priority, category, customerName, agentName, reopenOnly, sort, page, attempt]);
 
   // Agentes para el filtro del admin (todas las páginas: son pocos)
   useEffect(() => {
@@ -206,12 +207,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
               value={search}
               onChange={(e) => changeUrl({ q: e.target.value }, true)}
             />
-            {isCustomer ? (
-              <select className="table-search ticket-tools-select" aria-label="Filtrar por prioridad" value={priority} onChange={(e) => changeUrl({ prioridad: e.target.value })}>
-                <option value="">Toda prioridad</option>
-                {options.priorities.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
-              </select>
-            ) : (
+            {!isCustomer && (
               <button
                 type="button"
                 className="btn btn-outline ticket-tools-more"
@@ -223,10 +219,12 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                 {chips.length > 0 && <span className="ticket-tools-count">{chips.length}</span>}
               </button>
             )}
-            <select className="table-search ticket-tools-select ticket-tools-sort" aria-label="Ordenar" value={sort} onChange={(e) => changeUrl({ orden: e.target.value === 'prioridad-alta' ? '' : e.target.value })}>
-              <option value="prioridad-alta">Prioridad alta primero</option>
-              <option value="prioridad-baja">Prioridad baja primero</option>
-            </select>
+            {!isCustomer && (
+              <select className="table-search ticket-tools-select ticket-tools-sort" aria-label="Ordenar" value={sort} onChange={(e) => changeUrl({ orden: e.target.value === 'prioridad-alta' ? '' : e.target.value })}>
+                <option value="prioridad-alta">Prioridad alta primero</option>
+                <option value="prioridad-baja">Prioridad baja primero</option>
+              </select>
+            )}
           </div>
 
           {/* Filtros plegados (agente y admin) */}
@@ -351,7 +349,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                 <th>Asunto</th>
                 {!isCustomer && <th>Cliente</th>}
                 <th>Categoría</th>
-                <th>Prioridad</th>
+                {!isCustomer && <th>Prioridad</th>}
                 <th>Estado</th>
                 {isAdmin && <th>Agente</th>}
                 <th>Fecha</th>
@@ -368,7 +366,7 @@ function Tickets({ title, subtitle }: { title: string; subtitle: string }) {
                   </td>
                   {!isCustomer && <td data-label="Cliente">{t.customer.name}</td>}
                   <td data-label="Categoría" className="cell-muted">{categoryLabels[t.category] || t.category}</td>
-                  <td data-label="Prioridad"><span className={priorityClass(t.priority)}>{priorityLabels[t.priority]}</span></td>
+                  {!isCustomer && <td data-label="Prioridad"><span className={priorityClass(t.priority)}>{priorityLabels[t.priority]}</span></td>}
                   <td data-label="Estado"><span className={'status-badge status-' + t.status.toLowerCase()}>{statusLabel(t.status, isCustomer)}</span></td>
                   {isAdmin && <td data-label="Agente" className={t.agent ? '' : 'cell-muted'}>{t.agent ? t.agent.name : 'Sin asignar'}</td>}
                   <td data-label="Fecha" className="cell-muted cell-code">{formatDate(t.createdAt)}</td>

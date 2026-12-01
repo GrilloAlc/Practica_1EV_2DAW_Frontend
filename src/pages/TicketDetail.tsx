@@ -362,14 +362,19 @@ function TicketPage({ id }: { id: string }) {
             <dt>Cliente</dt>
             <dd>{ticket.customer.name}</dd>
 
-            <dt>Prioridad</dt>
-            <dd>
-              {!isCustomer && !closed ? (
-                <select aria-label="Prioridad" value={ticket.priority} disabled={busy} onChange={(e) => run(() => updatePriority(id, Number(e.target.value)), 'Prioridad actualizada.')}>
-                  {options.priorities.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
-                </select>
-              ) : <span className={priorityClass(ticket.priority)}>{priorityLabels[ticket.priority]}</span>}
-            </dd>
+            {/* La prioridad y el agente son cosa del equipo: el cliente no los ve (el backend tampoco se los manda) */}
+            {!isCustomer && (
+              <>
+                <dt>Prioridad</dt>
+                <dd>
+                  {!closed ? (
+                    <select aria-label="Prioridad" value={ticket.priority} disabled={busy} onChange={(e) => run(() => updatePriority(id, Number(e.target.value)), 'Prioridad actualizada.')}>
+                      {options.priorities.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
+                    </select>
+                  ) : <span className={priorityClass(ticket.priority)}>{priorityLabels[ticket.priority]}</span>}
+                </dd>
+              </>
+            )}
 
             <dt>Estado</dt>
             <dd>
@@ -382,16 +387,20 @@ function TicketPage({ id }: { id: string }) {
               ) : statusLabel(ticket.status, isCustomer)}
             </dd>
 
-            <dt>Agente asignado</dt>
-            <dd>
-              {isAdmin && !closed ? (
-                <select aria-label="Agente asignado" value={ticket.agent ? ticket.agent._id : ''} disabled={busy} onChange={(e) => run(() => assignTicket(id, e.target.value), e.target.value ? 'Agente asignado.' : 'El ticket se ha quedado sin agente.')}>
-                  <option value="">Sin asignar</option>
-                  {ticket.agent && !agents.some((a) => a._id === ticket.agent!._id) && <option value={ticket.agent._id}>{ticket.agent.name}</option>}
-                  {agents.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
-                </select>
-              ) : ticket.agent ? ticket.agent.name : isCustomer ? 'Pendiente de asignar' : 'Sin asignar'}
-            </dd>
+            {!isCustomer && (
+              <>
+                <dt>Agente asignado</dt>
+                <dd>
+                  {isAdmin && !closed ? (
+                    <select aria-label="Agente asignado" value={ticket.agent ? ticket.agent._id : ''} disabled={busy} onChange={(e) => run(() => assignTicket(id, e.target.value), e.target.value ? 'Agente asignado.' : 'El ticket se ha quedado sin agente.')}>
+                      <option value="">Sin asignar</option>
+                      {ticket.agent && !agents.some((a) => a._id === ticket.agent!._id) && <option value={ticket.agent._id}>{ticket.agent.name}</option>}
+                      {agents.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
+                    </select>
+                  ) : ticket.agent ? ticket.agent.name : 'Sin asignar'}
+                </dd>
+              </>
+            )}
 
             {ticket.closedAt && (
               <>
