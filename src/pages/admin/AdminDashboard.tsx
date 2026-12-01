@@ -9,6 +9,45 @@ import { formatDate, formatDateTime, formatNumber, priorityClass, priorityLabels
 import type { Ticket, TicketStats, User } from '../../types';
 import { TableSkeleton } from '../../components/Skeleton';
 
+// Con menos casos que estos, un porcentaje engaña ("83 %" de 6 tickets): solo se enseña la cifra
+const MIN_FOR_PERCENT = 20;
+// Semanas que enseña el gráfico de tendencia
+const TREND_WEEKS = 8;
+
+// "2026-11-05" de una fecha, en hora local
+function toDay(date: Date) {
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${m}-${d}`;
+}
+
+// Las últimas semanas, de lunes a domingo, la actual la última
+function lastWeeks(count: number) {
+  const monday = new Date();
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const weeks = [];
+  for (let i = count - 1; i >= 0; i--) {
+    const start = new Date(monday);
+    start.setDate(monday.getDate() - i * 7);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    weeks.push({ from: toDay(start), to: toDay(end) });
+  }
+  return weeks;
+}
+
+// Descarga un CSV (con ; como separador, el que abre bien Excel en español)
+function downloadCsv(fileName: string, rows: (string | number)[][]) {
+  const text = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 function AdminDashboard() {
   // Fechas y agente en la URL (?desde=2026-11-01&hasta=2026-11-30&agente=<id>): así se puede volver o compartir
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,6 +66,8 @@ function AdminDashboard() {
   const [userStats, setUserStats] = useState<UserStats | null>(null);
   const [error, setError] = useState('');
   const [rangeError, setRangeError] = useState('');
+  // Tickets nuevos de cada una de las últimas semanas (null mientras llegan)
+  const [trend, setTrend] = useState<{ from: string; to: string; total: number }[] | null>(null);
 
   // Lo que espera agente o reapertura no depende de las fechas: se pide una vez
   useEffect(() => {
@@ -76,6 +117,45 @@ function AdminDashboard() {
     };
   }, [from, to, agentId]);
 
+  // Tendencia: una petición a /stats/tickets por semana (con el agente elegido, si hay)
+  useEffect(() => {
+    let current = true;
+    const weeks = lastWeeks(TREND_WEEKS);
+    Promise.all(weeks.map((w) => getTicketStats({ from: w.from, to: w.to, agentId: agentId || undefined }))).then(
+      (results) => {
+        if (current) setTrend(weeks.map((w, i) => ({ ...w, total: results[i].total })));
+      },
+      () => {
+        if (current) setTrend([]);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [agentId]);
+
+  // Atajos de fechas: los últimos días hasta hoy, o desde el 1 de enero
+  function showLastDays(days: number) {
+    const start = new Date();
+    start.setDate(start.getDate() - (days - 1));
+    updateFilters({ desde: toDay(start), hasta: toDay(new Date()) });
+  }
+
+  function showThisYear() {
+    updateFilters({ desde: `${new Date().getFullYear()}-01-01`, hasta: toDay(new Date()) });
+  }
+
+  // Las cifras del resumen en un CSV, para abrirlas en Excel o Power BI
+  function downloadSummary() {
+    const rows: (string | number)[][] = [['Bloque', 'Dato', 'Valor']];
+    for (const b of statusBars) rows.push(['Tickets por estado', b.label, b.value]);
+    for (const b of agentBars) rows.push(['Tickets por agente', b.label, b.value]);
+    for (const w of trend || []) rows.push(['Tickets nuevos por semana', `${formatDay(w.from)} - ${formatDay(w.to)}`, w.total]);
+    for (const b of propertyBars) rows.push(['Casas', b.label, b.value]);
+    for (const b of userBars) rows.push(['Usuarios', b.label, b.value]);
+    downloadCsv(`resumen-catahome-${toDay(new Date())}.csv`, rows);
+  }
+
   function updateFilters(values: Record<string, string>) {
     const params = new URLSearchParams(searchParams);
     for (const k in values) {
@@ -101,11 +181,11 @@ function AdminDashboard() {
   // Tickets por estado, en el orden del ciclo de vida, enlazados a la lista filtrada
   const statusBars: BarItem[] = stats
     ? [
-        { label: 'Abiertos', value: stats.abiertos, to: '/admin/tickets?estado=ABIERTO' },
-        { label: 'En curso', value: stats.enCurso, to: '/admin/tickets?estado=EN_CURSO' },
-        { label: 'Pendientes del cliente', value: stats.pendienteCliente, to: '/admin/tickets?estado=PENDIENTE_CLIENTE' },
-        { label: 'Resueltos', value: stats.resueltos, to: '/admin/tickets?estado=RESUELTO' },
-        { label: 'Cerrados', value: stats.cerrados, to: '/admin/tickets?estado=CERRADO' },
+        { label: 'Abiertos', value: stats.abiertos, to: '/admin/tickets?estado=ABIERTO', color: 'status-abierto' },
+        { label: 'En curso', value: stats.enCurso, to: '/admin/tickets?estado=EN_CURSO', color: 'status-en_curso' },
+        { label: 'Pendientes del cliente', value: stats.pendienteCliente, to: '/admin/tickets?estado=PENDIENTE_CLIENTE', color: 'status-pendiente_cliente' },
+        { label: 'Resueltos', value: stats.resueltos, to: '/admin/tickets?estado=RESUELTO', color: 'status-resuelto' },
+        { label: 'Cerrados', value: stats.cerrados, to: '/admin/tickets?estado=CERRADO', color: 'status-cerrado' },
       ]
     : [];
   const agentBars: BarItem[] = [...agents]
@@ -132,6 +212,16 @@ function AdminDashboard() {
         { label: 'Administradores', value: roleTotal('ADMIN'), to: '/admin/usuarios?rol=ADMIN' },
       ]
     : [];
+
+  // Esta semana frente a la anterior (las dos últimas de la tendencia)
+  const thisWeek = trend && trend.length >= 2 ? trend[trend.length - 1].total : null;
+  const lastWeek = trend && trend.length >= 2 ? trend[trend.length - 2].total : null;
+  let weekComparison = '';
+  if (thisWeek !== null && lastWeek !== null) {
+    const diff = thisWeek - lastWeek;
+    weekComparison = diff === 0 ? 'Igual que la semana pasada' : `${formatNumber(Math.abs(diff))} ${diff > 0 ? 'más' : 'menos'} que la semana pasada`;
+  }
+  const trendMax = Math.max(1, ...(trend || []).map((w) => w.total));
 
   return (
     <main className="page admin-dashboard">
@@ -162,7 +252,13 @@ function AdminDashboard() {
               {agentList.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
             </select>
           </label>
+          <div className="admin-shortcuts" role="group" aria-label="Periodos rápidos">
+            <button type="button" onClick={() => showLastDays(7)}>7 días</button>
+            <button type="button" onClick={() => showLastDays(30)}>30 días</button>
+            <button type="button" onClick={showThisYear}>Este año</button>
+          </div>
           {filtered && <button type="button" className="link-button" onClick={() => setSearchParams({}, { replace: true })}>Quitar filtros</button>}
+          <button type="button" className="btn btn-outline admin-download" onClick={downloadSummary} disabled={!stats}>Descargar CSV</button>
         </form>
       </header>
       {rangeError && <p className="field-error" role="alert">{rangeError}</p>}
@@ -201,6 +297,34 @@ function AdminDashboard() {
           <div className="admin-grid">
             {/* Columna principal: lo que hay que hacer hoy */}
             <div className="admin-col">
+              <section className="admin-panel" aria-labelledby="admin-trend-title">
+                <div className="admin-panel-head">
+                  <h2 id="admin-trend-title">Tickets nuevos por semana</h2>
+                  {thisWeek !== null && (
+                    <p className="admin-trend-now">
+                      <strong>{formatNumber(thisWeek)}</strong> esta semana · {weekComparison}
+                    </p>
+                  )}
+                </div>
+                {trend === null ? (
+                  <TableSkeleton rows={2} />
+                ) : trend.length === 0 ? (
+                  <p className="admin-panel-foot">No se ha podido cargar la tendencia.</p>
+                ) : (
+                  <ul className="admin-trend" aria-label={`Tickets nuevos en las últimas ${TREND_WEEKS} semanas`}>
+                    {trend.map((w, i) => (
+                      <li key={w.from} className={i === trend.length - 1 ? 'is-current' : undefined} tabIndex={0} aria-label={`Semana del ${formatDay(w.from)}: ${formatNumber(w.total)} tickets`}>
+                        <span className="admin-trend-value">{formatNumber(w.total)}</span>
+                        <span className="admin-trend-track" aria-hidden="true">
+                          <span className="admin-trend-bar" style={{ height: `${(w.total / trendMax) * 100}%` }} />
+                        </span>
+                        <span className="admin-trend-label" aria-hidden="true">{formatDay(w.from).slice(0, -5)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
               <section className="admin-panel" aria-labelledby="admin-status-title">
                 <div className="admin-panel-head">
                   <h2 id="admin-status-title">Tickets por estado</h2>
@@ -339,6 +463,8 @@ interface BarItem {
   detail?: string;
   // Si existe, el nombre es un enlace (por ejemplo, a la lista filtrada)
   to?: string;
+  // Clase con el color de la barra (los estados usan el mismo color que en las tablas)
+  color?: string;
 }
 
 // Barras del resumen (tickets por estado, por agente, casas y usuarios): nombre a la izquierda, barra en vino y la cifra al final.
@@ -347,23 +473,24 @@ interface BarItem {
 function BarList({ items, total, label }: { items: BarItem[]; total?: number; label: string }) {
   const max = Math.max(1, ...items.map((i) => i.value));
   const sum = total ?? items.reduce((s, i) => s + i.value, 0);
+  const showPercent = sum >= MIN_FOR_PERCENT;
 
   return (
     <ul className="bar-list" aria-label={label}>
       {items.map((item) => {
         const share = sum ? Math.round((item.value / sum) * 100) : 0;
         return (
-          <li key={item.label} className="bar-list-item" title={`${item.label}: ${formatNumber(item.value)}${sum ? ` (${share} %)` : ''}`}>
+          <li key={item.label} className="bar-list-item" title={`${item.label}: ${formatNumber(item.value)}${showPercent ? ` (${share} %)` : ''}`}>
             <span className="bar-list-name">
               {item.to ? <Link to={item.to}>{item.label}</Link> : item.label}
               {item.detail && <small>{item.detail}</small>}
             </span>
             <span className="bar-list-track" aria-hidden="true">
-              <span className="bar-list-bar" style={{ width: `${(item.value / max) * 100}%` }} />
+              <span className={item.color ? `bar-list-bar ${item.color}` : 'bar-list-bar'} style={{ width: `${(item.value / max) * 100}%` }} />
             </span>
             <span className="bar-list-value">
               {formatNumber(item.value)}
-              {sum > 0 && <small>{share} %</small>}
+              {showPercent && <small>{share} %</small>}
             </span>
           </li>
         );

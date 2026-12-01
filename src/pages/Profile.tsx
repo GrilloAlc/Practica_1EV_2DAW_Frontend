@@ -95,7 +95,8 @@ function Profile() {
         </div>
       </div>
 
-      <form className="form-box" onSubmit={handleSubmit} onChange={() => setSaved(false)}>
+      <div className="profile-grid">
+      <form className="profile-section" onSubmit={handleSubmit} onChange={() => setSaved(false)}>
         <h2 className="form-box-title">Tus datos</h2>
         <label className="field">
           Nombre
@@ -120,7 +121,7 @@ function Profile() {
         </div>
       </form>
 
-      <form className="form-box profile-session" onSubmit={handlePassword} onChange={() => setPasswordChanged(false)} noValidate>
+      <form className="profile-section" onSubmit={handlePassword} onChange={() => setPasswordChanged(false)} noValidate>
         <h2 className="form-box-title">Contraseña</h2>
         <label className="field">
           Contraseña actual
@@ -141,6 +142,7 @@ function Profile() {
           {passwordChanged && <p className="form-ok" role="status">Contraseña cambiada. La sesión sigue abierta.</p>}
         </div>
       </form>
+      </div>
 
       {/* En el teléfono "Salir" no cabe en el menú: está aquí (y también en el ordenador) */}
       <section className="profile-session" aria-labelledby="profile-session-title">

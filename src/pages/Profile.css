@@ -30,10 +30,31 @@
   color: var(--pizarra);
 }
 
-/* Cerrar sesión, separado del formulario */
+/* Tus datos y Contraseña, uno al lado del otro en el ordenador. Cada bloque empieza con una raya de tinta */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 56px clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+
+.profile-section {
+  padding-top: 24px;
+  border-top: 2px solid var(--tinta);
+}
+
+.profile-section .form-box-title {
+  margin-bottom: 28px;
+}
+
+.profile-section .field {
+  margin-bottom: 28px;
+}
+
+/* Cerrar sesión, separado de los formularios */
 .profile-session {
   max-width: 720px;
-  margin-top: 48px;
+  margin-top: 72px;
   padding-top: 32px;
   border-top: 1px solid var(--linea);
 }

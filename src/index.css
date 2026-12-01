@@ -22,6 +22,8 @@
   --opsz: 'opsz' 12;
   --margen: clamp(20px, 5vw, 72px);
   --radio-sm: 2px;
+  /* Alto del menú superior en el ordenador (77 px y la raya de abajo) */
+  --navbar-alto: 78px;
 }
 
 * {

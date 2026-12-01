@@ -15,7 +15,8 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  font-size: clamp(52px, 9vw, 148px);
+  /* Crece con el ancho, pero también se limita con el alto para que quepa la foto debajo */
+  font-size: clamp(52px, min(9vw, 13vh), 148px);
   /* Las dos líneas al ras; con 0,98 la "g" de "Elegir" no toca la línea de abajo */
   line-height: 0.98;
   letter-spacing: -0.022em;
@@ -28,6 +29,38 @@
 
 .home-hero-title > span + span {
   animation-delay: 0.12s;
+}
+
+/* Primera pantalla en el ordenador: menú, frase, buscador y foto de portada con su pie, sin bajar.
+   La foto ocupa el alto que queda (como mínimo 220 px); en pantallas muy bajas la página simplemente sigue */
+@media (min-width: 861px) and (min-height: 600px) {
+  .home-first {
+    display: flex;
+    flex-direction: column;
+    height: calc(100svh - var(--navbar-alto));
+    min-height: 600px;
+  }
+  .home-first .home-hero {
+    flex: none;
+    padding-top: clamp(20px, 3.5vh, 64px);
+    padding-bottom: clamp(20px, 3.5vh, 56px);
+  }
+  .home-first .home-hero-lead {
+    margin-top: clamp(16px, 2.5vh, 40px);
+  }
+  .home-first .hero-carousel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 20px;
+  }
+  .home-first .hero-carousel-slides,
+  .home-first .home-cover-skeleton {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 220px;
+  }
 }
 
 /* Sube desde un estado ya visible: si la animación no llega a correr, el titular se lee igual */

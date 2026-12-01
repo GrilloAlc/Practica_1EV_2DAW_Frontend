@@ -85,6 +85,8 @@ function Home() {
   return (
     <main className="home">
       <title>CataHome · Casas en venta y alquiler, elegidas con calma</title>
+      {/* Primera pantalla: la frase, el buscador y la casa de portada caben juntos, sin bajar */}
+      <div className="home-first">
       <section className="home-hero">
         <div className="home-hero-main">
           <h1 className="home-hero-title">
@@ -107,6 +109,7 @@ function Home() {
         </p>
       )}
       {loading ? <div className="home-cover-skeleton skeleton" aria-hidden="true" /> : <HeroCarousel properties={cover} />}
+      </div>
 
       {/* Dónde buscar: las ciudades como una carta, con su número real de casas */}
       {(places === null || places.length > 0) && (
